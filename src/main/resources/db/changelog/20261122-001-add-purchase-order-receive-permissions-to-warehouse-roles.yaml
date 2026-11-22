@@ -1,0 +1,22 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261122-001-add-purchase-order-receive-permissions-to-warehouse-roles
+      author: codex
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              INSERT IGNORE INTO role_permission (role_code, permission_code)
+              SELECT role_code, 'PERM_PURCHASE_ORDER_RECEIVE_VIEW'
+              FROM user_role
+              WHERE role_code IN ('RECEIVER', 'RECEIVER_PAK_KLONG');
+
+              INSERT IGNORE INTO role_permission (role_code, permission_code)
+              SELECT role_code, 'PERM_PURCHASE_ORDER_RECEIVE_CREATE'
+              FROM user_role
+              WHERE role_code IN ('RECEIVER', 'RECEIVER_PAK_KLONG');
+
+              INSERT IGNORE INTO role_permission (role_code, permission_code)
+              SELECT role_code, 'PERM_PURCHASE_ORDER_RECEIVE_CONFIRM'
+              FROM user_role
+              WHERE role_code IN ('RECEIVER', 'RECEIVER_PAK_KLONG');

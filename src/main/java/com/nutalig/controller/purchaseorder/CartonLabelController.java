@@ -34,7 +34,7 @@ public class CartonLabelController {
     }
 
     @GetMapping("/carton-label/scan")
-    @PreAuthorize("hasAuthority('PERM_PURCHASE_ORDER_VIEW')")
+    @PreAuthorize("hasAnyAuthority('PERM_PURCHASE_ORDER_VIEW', 'PERM_PURCHASE_ORDER_RECEIVE_VIEW')")
     public GeneralResponse<CartonLabelScanDto> scan(@RequestParam String token)
             throws DataNotFoundException, InvalidRequestException {
         return new GeneralResponse<>(SUCCESS, cartonLabelService.scan(token));

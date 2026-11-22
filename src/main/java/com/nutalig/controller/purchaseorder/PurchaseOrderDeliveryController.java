@@ -19,7 +19,7 @@ public class PurchaseOrderDeliveryController {
     private final PurchaseOrderDeliverySearchService service;
 
     @PostMapping("/search")
-    @PreAuthorize("hasAnyAuthority('PERM_PURCHASE_ORDER_VIEW','PERM_CONTAINER_VIEW')")
+    @PreAuthorize("hasAnyAuthority('PERM_PURCHASE_ORDER_VIEW','PERM_CONTAINER_VIEW','PERM_PURCHASE_ORDER_RECEIVE_VIEW')")
     public GeneralResponse<Pageable<PurchaseOrderDeliverySearchDto>> search(
             @RequestBody(required = false) SearchPurchaseOrderDeliveryRequest request,
             PageableRequest pageable
