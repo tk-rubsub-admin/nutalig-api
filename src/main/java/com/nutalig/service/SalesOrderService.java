@@ -561,10 +561,7 @@ public class SalesOrderService {
                 EmployeeEntity sales = record.getSales();
                 String currentCustomerName = customer == null ? "" :
                         StringUtils.defaultIfBlank(customer.getCustomerName(), customer.getCompanyName());
-                String salesName = sales == null ? "" : StringUtils.defaultIfBlank(
-                        StringUtils.joinWith(" ", sales.getFirstNameTh(), sales.getLastNameTh()).trim(),
-                        sales.getNickName()
-                );
+                String salesName = sales == null ? "" : com.nutalig.utils.EmployeeDisplayNameUtil.format(sales);
                 Object[] values = {
                         record.getSalesOrderNo(),
                         record.getDocDate() == null ? "" : record.getDocDate().format(DateUtil.DD_MM_YY),
@@ -774,7 +771,7 @@ public class SalesOrderService {
         dto.setCustAddress(customerSnapshot.getAddress());
         dto.setCustMobileNo(customerSnapshot.getContactNumber());
         dto.setSalesId(salesOrderEntity.getSales().getEmployeeId());
-        dto.setSalesName(salesOrderEntity.getSales().getFirstNameTh() + " " + salesOrderEntity.getSales().getLastNameTh());
+        dto.setSalesName(com.nutalig.utils.EmployeeDisplayNameUtil.format(salesOrderEntity.getSales()));
         dto.setSalesMobileNo(salesOrderEntity.getSales().getPhoneNumber());
         dto.setSalesNickname(salesOrderEntity.getSales().getNickName());
         dto.setCoSalesId(salesOrderEntity.getCoSalesId());
@@ -1711,7 +1708,7 @@ public class SalesOrderService {
             TemplateLanguage language
     ) {
         TermAndConditionDocumentDto dto = new TermAndConditionDocumentDto();
-        dto.setSalesName(sales.getFirstNameTh() + " " + sales.getLastNameTh());
+        dto.setSalesName(com.nutalig.utils.EmployeeDisplayNameUtil.format(sales));
         if (!isVat) {
             List<SystemConfigDto> noVatConfig = systemConfigService.getSystemConfigByGroupCode(SystemConstant.REPORT_NO_VAT);
             dto.setBankName(systemConfigService.getConfig(noVatConfig, "BANK_NAME", language));

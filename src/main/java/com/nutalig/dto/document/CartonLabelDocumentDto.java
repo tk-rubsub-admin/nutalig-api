@@ -14,5 +14,7 @@ public class CartonLabelDocumentDto {
     private String component;
     private String dimension;
     private String weight;
+    private String qty;
+    private String totalCarton;
     private InputStream qrCode;
 }

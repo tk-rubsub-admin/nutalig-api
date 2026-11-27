@@ -1,15 +1,15 @@
 package com.nutalig.service;
 
 import com.nutalig.constant.PurchaseOrderDeliveryStatus;
-import com.nutalig.constant.PurchaseOrderReceiptStatus;
-import com.nutalig.controller.purchaseorder.request.CreatePurchaseOrderReceiptRequest;
+import com.nutalig.constant.GoodReceiptStatus;
+import com.nutalig.controller.purchaseorder.request.CreateGoodReceiptRequest;
 import com.nutalig.entity.PurchaseOrderDeliveryDetailEntity;
 import com.nutalig.entity.PurchaseOrderDeliveryEntity;
 import com.nutalig.entity.PurchaseOrderEntity;
-import com.nutalig.entity.PurchaseOrderReceiptEntity;
+import com.nutalig.entity.GoodReceiptEntity;
 import com.nutalig.entity.UserEntity;
 import com.nutalig.repository.PurchaseOrderDeliveryRepository;
-import com.nutalig.repository.PurchaseOrderReceiptRepository;
+import com.nutalig.repository.GoodReceiptRepository;
 import com.nutalig.repository.PurchaseOrderRepository;
 import com.nutalig.repository.UserRepository;
 import org.junit.jupiter.api.Test;
@@ -33,12 +33,12 @@ import static org.mockito.Mockito.*;
 class PurchaseOrderReceivingServiceTest {
     @Mock private PurchaseOrderRepository purchaseOrderRepository;
     @Mock private PurchaseOrderDeliveryRepository deliveryRepository;
-    @Mock private PurchaseOrderReceiptRepository receiptRepository;
+    @Mock private GoodReceiptRepository receiptRepository;
     @Mock private UserRepository userRepository;
     @Mock private GeneratedIdSequenceService generatedIdSequenceService;
     @Mock private PurchaseOrderStatusService purchaseOrderStatusService;
     @Mock private ActivityHistoryService activityHistoryService;
-    @Mock private PurchaseOrderReceiptStockMovementService stockMovementService;
+    @Mock private GoodReceiptStockMovementService stockMovementService;
 
     @InjectMocks private PurchaseOrderReceivingService service;
 
@@ -60,8 +60,8 @@ class PurchaseOrderReceivingServiceTest {
         PurchaseOrderDeliveryEntity delivery = delivery(po, PurchaseOrderDeliveryStatus.IN_TRANSIT, 10);
         givenBase(po, delivery);
         when(userRepository.findById("USER-1")).thenReturn(Optional.of(user()));
-        when(generatedIdSequenceService.getNextIdWithMonth(anyString(), anyInt())).thenReturn("NTL-GR20261100001");
-        AtomicReference<PurchaseOrderReceiptEntity> saved = new AtomicReference<>();
+        when(generatedIdSequenceService.getNextIdWithMonth(anyString(), anyInt())).thenReturn("NTL-GR2026110001");
+        AtomicReference<GoodReceiptEntity> saved = new AtomicReference<>();
         when(receiptRepository.findByDelivery_IdOrderByCreatedDateDesc(10L))
                 .thenAnswer(invocation -> saved.get() == null ? List.of() : List.of(saved.get()));
         when(receiptRepository.save(any())).thenAnswer(invocation -> {
@@ -71,10 +71,10 @@ class PurchaseOrderReceivingServiceTest {
 
         var result = service.createReceipt("PO-1", 10L, request(1, 10), "USER-1");
 
-        assertThat(result.getStatus()).isEqualTo(PurchaseOrderReceiptStatus.CONFIRMED);
-        assertThat(result.getReceiptNo()).isEqualTo("NTL-GR20261100001");
+        assertThat(result.getStatus()).isEqualTo(GoodReceiptStatus.CONFIRMED);
+        assertThat(result.getReceiptNo()).isEqualTo("NTL-GR2026110001");
         assertThat(delivery.getStatus()).isEqualTo(PurchaseOrderDeliveryStatus.RECEIVED_AT_WAREHOUSE);
-        verify(stockMovementService).recordReceipt(any(PurchaseOrderReceiptEntity.class), eq("USER-1"));
+        verify(stockMovementService).recordReceipt(any(GoodReceiptEntity.class), eq("USER-1"));
         verify(activityHistoryService).record(any(), eq("PO-1"), eq("USER-1"), any(), any(), any(), any(), any());
     }
 
@@ -84,7 +84,7 @@ class PurchaseOrderReceivingServiceTest {
         PurchaseOrderDeliveryEntity delivery = delivery(po, PurchaseOrderDeliveryStatus.IN_TRANSIT, 10);
         givenBase(po, delivery);
         when(userRepository.findById("USER-1")).thenReturn(Optional.of(user()));
-        when(generatedIdSequenceService.getNextIdWithMonth(anyString(), anyInt())).thenReturn("NTL-GR20261100001");
+        when(generatedIdSequenceService.getNextIdWithMonth(anyString(), anyInt())).thenReturn("NTL-GR2026110001");
 
         assertThatThrownBy(() -> service.createReceipt("PO-1", 10L, request(1, 11), "USER-1"))
                 .isInstanceOf(com.nutalig.exception.InvalidRequestException.class)
@@ -96,18 +96,18 @@ class PurchaseOrderReceivingServiceTest {
     void cancellationReversesStockAndRefreshesDelivery() throws Exception {
         PurchaseOrderEntity po = purchaseOrder();
         PurchaseOrderDeliveryEntity delivery = delivery(po, PurchaseOrderDeliveryStatus.RECEIVED_AT_WAREHOUSE, 10);
-        PurchaseOrderReceiptEntity receipt = new PurchaseOrderReceiptEntity();
-        receipt.setReceiptNo("NTL-GR20261100001");
+        GoodReceiptEntity receipt = new GoodReceiptEntity();
+        receipt.setReceiptNo("NTL-GR2026110001");
         receipt.setPurchaseOrder(po);
         receipt.setDelivery(delivery);
-        receipt.setStatus(PurchaseOrderReceiptStatus.CONFIRMED);
+        receipt.setStatus(GoodReceiptStatus.CONFIRMED);
         when(receiptRepository.findById(receipt.getReceiptNo())).thenReturn(Optional.of(receipt));
         when(userRepository.findById("USER-1")).thenReturn(Optional.of(user()));
         when(receiptRepository.findByDelivery_IdOrderByCreatedDateDesc(10L)).thenReturn(List.of(receipt));
 
         var result = service.cancelReceipt(receipt.getReceiptNo(), "USER-1");
 
-        assertThat(result.getStatus()).isEqualTo(PurchaseOrderReceiptStatus.CANCELLED);
+        assertThat(result.getStatus()).isEqualTo(GoodReceiptStatus.CANCELLED);
         verify(stockMovementService).reverseReceipt(receipt, "USER-1");
         verify(purchaseOrderStatusService).refresh(po);
     }
@@ -145,10 +145,10 @@ class PurchaseOrderReceivingServiceTest {
         return delivery;
     }
 
-    private CreatePurchaseOrderReceiptRequest request(long warehouseId, int quantity) {
-        CreatePurchaseOrderReceiptRequest request = new CreatePurchaseOrderReceiptRequest();
+    private CreateGoodReceiptRequest request(long warehouseId, int quantity) {
+        CreateGoodReceiptRequest request = new CreateGoodReceiptRequest();
         request.setWarehouseId(warehouseId);
-        CreatePurchaseOrderReceiptRequest.Detail detail = new CreatePurchaseOrderReceiptRequest.Detail();
+        CreateGoodReceiptRequest.Detail detail = new CreateGoodReceiptRequest.Detail();
         detail.setDeliveryDetailId(20L);
         detail.setReceivedQuantity(BigDecimal.valueOf(quantity));
         detail.setWarehouseLocationId(99L);

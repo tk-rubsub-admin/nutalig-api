@@ -1,6 +1,6 @@
 package com.nutalig.constant;
 
-public enum PurchaseOrderReceiptStatus {
+public enum GoodReceiptStatus {
     CONFIRMED,
     CANCELLED
 }

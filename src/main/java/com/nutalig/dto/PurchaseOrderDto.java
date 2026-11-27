@@ -13,6 +13,8 @@ import java.time.LocalDate;
 public class PurchaseOrderDto {
     private String purchaseOrderNo;
     private String salesOrderNo;
+    private String salesName;
+    private String procurementName;
     private String deliveryDate;
     private String docDate;
     private String poMonth;

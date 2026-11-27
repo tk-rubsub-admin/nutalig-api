@@ -1,5 +1,9 @@
 databaseChangeLog:
   - include:
+      file: db/changelog/20261127-002-restore-good-receipt-warehouse-location.yaml
+  - include:
+      file: db/changelog/20261127-001-remove-good-receipt-issue-fields.yaml
+  - include:
       file: db/changelog/20261117-003-add-invoice-reverse-permission.yaml
   - include:
       file: db/changelog/20261117-002-add-invoice-status-change-fields.yaml
@@ -1029,6 +1033,9 @@ databaseChangeLog:
       changes:
         - dropTable:
             tableName: user_role_mapping
+
+  - include:
+      file: db/changelog/20261126-002-add-component-dictionary-permissions.yaml
 
   - changeSet:
       id: 20260610-002-add-rfq-sales-order-link
@@ -3093,6 +3100,8 @@ databaseChangeLog:
   - include:
       file: db/changelog/20260925-001-add-purchase-order-detail-components.yaml
   - include:
+      file: db/changelog/20261126-001-add-component-dictionary.yaml
+  - include:
       file: db/changelog/20260926-001-add-purchase-order-start-run-permission.yaml
   - include:
       file: db/changelog/20261023-001-add-supplier-quoted-tier-id-to-rfq-tier-split.yaml
@@ -3112,6 +3121,8 @@ databaseChangeLog:
       file: db/changelog/20261011-001-add-product-qc-masters.yaml
   - include:
       file: db/changelog/20261012-001-add-purchase-order-deliveries.yaml
+  - include:
+      file: db/changelog/20261126-003-add-delivery-detail-warehouse-receive.yaml
   - include:
       file: db/changelog/20261015-001-add-tracking-number-to-purchase-order-delivery.yaml
   - include:
@@ -3196,5 +3207,7 @@ databaseChangeLog:
       file: db/changelog/20261118-003-add-purchase-order-receive-permissions.yaml
   - include:
       file: db/changelog/20261118-004-add-purchase-order-receipt-stock-movement.yaml
+  - include:
+      file: db/changelog/20261126-004-rename-purchase-order-receipt-to-good-receipt.yaml
   - include:
       file: db/changelog/20261122-001-add-purchase-order-receive-permissions-to-warehouse-roles.yaml

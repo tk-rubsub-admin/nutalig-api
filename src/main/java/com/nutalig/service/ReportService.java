@@ -16,6 +16,8 @@ import net.sf.jasperreports.engine.JRDataSource;
 import net.sf.jasperreports.engine.JREmptyDataSource;
 import net.sf.jasperreports.engine.design.JasperDesign;
 import net.sf.jasperreports.engine.xml.JRXmlLoader;
+import com.lowagie.text.pdf.PdfReader;
+import com.lowagie.text.pdf.PdfStamper;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -29,6 +31,7 @@ import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.math.BigDecimal;
+import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.Iterator;
@@ -315,9 +318,41 @@ public class ReportService {
         parameters.put("dimension", dto.getDimension());
         parameters.put("weight", dto.getWeight());
         parameters.put("qrCode", dto.getQrCode());
+        parameters.put("totalCarton", dto.getTotalCarton());
+        parameters.put("qty", dto.getQty());
         JasperPrint jasperPrint = buildJasperPrint(
                 CARTON_LABEL_TEMPLATE, parameters, new JREmptyDataSource(1));
-        return exportByFormat(jasperPrint, format);
+        Object exported = exportByFormat(jasperPrint, format);
+        if (format == ExportFileFormat.PDF && exported instanceof byte[] pdf) {
+            return duplicateCartonLabelOnSameA4Page(pdf);
+        }
+        return exported;
+    }
+
+    private byte[] duplicateCartonLabelOnSameA4Page(byte[] pdf) throws IOException {
+        PdfReader reader = new PdfReader(pdf);
+        try {
+            byte[] originalContent = reader.getPageContent(1);
+            byte[] translation = "q\n1 0 0 1 0 -421 cm\n".getBytes(StandardCharsets.US_ASCII);
+            byte[] restore = "\nQ\n".getBytes(StandardCharsets.US_ASCII);
+            byte[] duplicatedContent = new byte[translation.length + originalContent.length + restore.length];
+            System.arraycopy(translation, 0, duplicatedContent, 0, translation.length);
+            System.arraycopy(originalContent, 0, duplicatedContent, translation.length, originalContent.length);
+            System.arraycopy(restore, 0, duplicatedContent,
+                    translation.length + originalContent.length, restore.length);
+
+            byte[] combinedContent = new byte[originalContent.length + duplicatedContent.length];
+            System.arraycopy(originalContent, 0, combinedContent, 0, originalContent.length);
+            System.arraycopy(duplicatedContent, 0, combinedContent, originalContent.length, duplicatedContent.length);
+            reader.setPageContent(1, combinedContent);
+
+            ByteArrayOutputStream output = new ByteArrayOutputStream();
+            PdfStamper stamper = new PdfStamper(reader, output);
+            stamper.close();
+            return output.toByteArray();
+        } finally {
+            reader.close();
+        }
     }
 
     private InputStream preparePurchaseOrderImage(InputStream image, String documentNo, Integer lineNo) {

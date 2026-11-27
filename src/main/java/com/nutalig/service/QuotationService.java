@@ -739,7 +739,7 @@ public class QuotationService {
             TemplateLanguage language
     ) {
         TermAndConditionDocumentDto dto = new TermAndConditionDocumentDto();
-        dto.setSalesName(sales.getFirstNameTh() + " " + sales.getLastNameTh());
+        dto.setSalesName(com.nutalig.utils.EmployeeDisplayNameUtil.format(sales));
         if (!isVat) {
             List<SystemConfigDto> noVatConfig = systemConfigService.getSystemConfigByGroupCode(SystemConstant.REPORT_NO_VAT);
             dto.setBankName(systemConfigService.getConfig(noVatConfig, "BANK_NAME", language));
@@ -799,7 +799,7 @@ public class QuotationService {
         dto.setCustContactName(customerSnapshot.getContactName());
         dto.setCustMobileNo(customerSnapshot.getContactNumber());
         dto.setSalesId(quotationEntity.getSales().getEmployeeId());
-        dto.setSalesName(quotationEntity.getSales().getFirstNameTh() + " " + quotationEntity.getSales().getLastNameTh());
+        dto.setSalesName(com.nutalig.utils.EmployeeDisplayNameUtil.format(quotationEntity.getSales()));
         dto.setSalesMobileNo(quotationEntity.getSales().getPhoneNumber());
         dto.setSalesNickname(quotationEntity.getSales().getNickName());
         dto.setShipping(quotationEntity.getShipping());

@@ -7,5 +7,6 @@ public enum PurchaseOrderDeliveryStatus {
     PARTIALLY_RECEIVED,
     RECEIVED_WITH_ISSUE,
     RECEIVED_AT_WAREHOUSE,
+    STORE_RECEIVE_CONFIRMED,
     CANCELLED
 }

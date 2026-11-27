@@ -1,12 +1,12 @@
 package com.nutalig.service;
 
-import com.nutalig.constant.PurchaseOrderReceiptStockMovementType;
+import com.nutalig.constant.GoodReceiptStockMovementType;
 import com.nutalig.entity.PurchaseOrderDeliveryDetailEntity;
 import com.nutalig.entity.PurchaseOrderDetailEntity;
-import com.nutalig.entity.PurchaseOrderReceiptDetailEntity;
-import com.nutalig.entity.PurchaseOrderReceiptEntity;
-import com.nutalig.entity.PurchaseOrderReceiptStockMovementEntity;
-import com.nutalig.repository.PurchaseOrderReceiptStockMovementRepository;
+import com.nutalig.entity.GoodReceiptDetailEntity;
+import com.nutalig.entity.GoodReceiptEntity;
+import com.nutalig.entity.GoodReceiptStockMovementEntity;
+import com.nutalig.repository.GoodReceiptStockMovementRepository;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
@@ -22,59 +22,59 @@ import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.*;
 
 @ExtendWith(MockitoExtension.class)
-class PurchaseOrderReceiptStockMovementServiceTest {
+class GoodReceiptStockMovementServiceTest {
     @Mock
-    private PurchaseOrderReceiptStockMovementRepository movementRepository;
+    private GoodReceiptStockMovementRepository movementRepository;
 
     @InjectMocks
-    private PurchaseOrderReceiptStockMovementService service;
+    private GoodReceiptStockMovementService service;
 
     @Test
     void recordsOnlyAcceptedQuantityAsReceiptMovement() {
-        PurchaseOrderReceiptEntity receipt = receiptWithDetail(new BigDecimal("7"));
+        GoodReceiptEntity receipt = receiptWithDetail(new BigDecimal("7"));
 
         service.recordReceipt(receipt, "USER-1");
 
-        ArgumentCaptor<PurchaseOrderReceiptStockMovementEntity> captor =
-                ArgumentCaptor.forClass(PurchaseOrderReceiptStockMovementEntity.class);
+        ArgumentCaptor<GoodReceiptStockMovementEntity> captor =
+                ArgumentCaptor.forClass(GoodReceiptStockMovementEntity.class);
         verify(movementRepository).save(captor.capture());
-        PurchaseOrderReceiptStockMovementEntity movement = captor.getValue();
-        assertThat(movement.getMovementType()).isEqualTo(PurchaseOrderReceiptStockMovementType.RECEIPT);
+        GoodReceiptStockMovementEntity movement = captor.getValue();
+        assertThat(movement.getMovementType()).isEqualTo(GoodReceiptStockMovementType.RECEIPT);
         assertThat(movement.getQuantity()).isEqualByComparingTo("7");
         assertThat(movement.getCreatedBy()).isEqualTo("USER-1");
     }
 
     @Test
     void createsReverseMovementWhenReceiptIsCancelled() {
-        PurchaseOrderReceiptEntity receipt = receiptWithDetail(new BigDecimal("3"));
-        PurchaseOrderReceiptStockMovementEntity original = new PurchaseOrderReceiptStockMovementEntity();
+        GoodReceiptEntity receipt = receiptWithDetail(new BigDecimal("3"));
+        GoodReceiptStockMovementEntity original = new GoodReceiptStockMovementEntity();
         original.setReceipt(receipt);
         original.setReceiptDetail(receipt.getDetails().get(0));
         original.setDeliveryDetailId(11L);
         original.setWarehouseId(2L);
         original.setPurchaseOrderDetailId(5L);
         original.setQuantity(new BigDecimal("3"));
-        original.setMovementType(PurchaseOrderReceiptStockMovementType.RECEIPT);
+        original.setMovementType(GoodReceiptStockMovementType.RECEIPT);
         original.setId(99L);
         when(movementRepository.findByReceipt_ReceiptNoAndMovementType(
-                receipt.getReceiptNo(), PurchaseOrderReceiptStockMovementType.RECEIPT))
+                receipt.getReceiptNo(), GoodReceiptStockMovementType.RECEIPT))
                 .thenReturn(List.of(original));
         when(movementRepository.existsByReverseOf_Id(99L)).thenReturn(false);
 
         service.reverseReceipt(receipt, "USER-1");
 
-        ArgumentCaptor<PurchaseOrderReceiptStockMovementEntity> captor =
-                ArgumentCaptor.forClass(PurchaseOrderReceiptStockMovementEntity.class);
+        ArgumentCaptor<GoodReceiptStockMovementEntity> captor =
+                ArgumentCaptor.forClass(GoodReceiptStockMovementEntity.class);
         verify(movementRepository).save(captor.capture());
         assertThat(captor.getValue().getMovementType())
-                .isEqualTo(PurchaseOrderReceiptStockMovementType.REVERSE_RECEIPT);
+                .isEqualTo(GoodReceiptStockMovementType.REVERSE_RECEIPT);
         assertThat(captor.getValue().getQuantity()).isEqualByComparingTo("-3");
         assertThat(captor.getValue().getReverseOf()).isSameAs(original);
     }
 
-    private PurchaseOrderReceiptEntity receiptWithDetail(BigDecimal quantity) {
-        PurchaseOrderReceiptEntity receipt = new PurchaseOrderReceiptEntity();
-        receipt.setReceiptNo("NTL-GR20261100001");
+    private GoodReceiptEntity receiptWithDetail(BigDecimal quantity) {
+        GoodReceiptEntity receipt = new GoodReceiptEntity();
+        receipt.setReceiptNo("NTL-GR2026110001");
         receipt.setWarehouseId(2L);
         PurchaseOrderDeliveryDetailEntity deliveryDetail = new PurchaseOrderDeliveryDetailEntity();
         deliveryDetail.setId(11L);
@@ -82,7 +82,7 @@ class PurchaseOrderReceiptStockMovementServiceTest {
         PurchaseOrderDetailEntity purchaseOrderDetail = new PurchaseOrderDetailEntity();
         purchaseOrderDetail.setId(5L);
         deliveryDetail.setPurchaseOrderDetail(purchaseOrderDetail);
-        PurchaseOrderReceiptDetailEntity detail = new PurchaseOrderReceiptDetailEntity();
+        GoodReceiptDetailEntity detail = new GoodReceiptDetailEntity();
         detail.setReceipt(receipt);
         detail.setDeliveryDetail(deliveryDetail);
         detail.setReceivedQuantity(quantity);

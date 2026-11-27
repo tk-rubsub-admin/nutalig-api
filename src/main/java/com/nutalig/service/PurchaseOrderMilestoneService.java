@@ -346,7 +346,8 @@ public class PurchaseOrderMilestoneService {
                     "SO " + salesOrder.getSalesOrderNo() + " อยู่ระหว่างขนส่ง",
                     "สินค้าอยู่ระหว่างขนส่ง",
                     detail,
-                    buildPurchaseOrderDetailUrl(purchaseOrder.getPurchaseOrderNo())
+//                    buildPurchaseOrderDetailUrl(purchaseOrder.getPurchaseOrderNo())
+                    buildSalesOrderDetailUrl(purchaseOrder.getSalesOrder().getSalesOrderNo())
             );
         } catch (Exception exception) {
             log.warn("Cannot notify sales about delivery {} in transit for PO {}.",

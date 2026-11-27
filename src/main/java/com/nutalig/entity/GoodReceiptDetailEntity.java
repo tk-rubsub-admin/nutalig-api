@@ -11,15 +11,15 @@ import java.util.Objects;
 @Getter
 @Setter
 @Entity
-@Table(name = "purchase_order_receipt_detail")
-public class PurchaseOrderReceiptDetailEntity {
+@Table(name = "good_receipt_detail")
+public class GoodReceiptDetailEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "receipt_no", referencedColumnName = "receipt_no", nullable = false)
-    private PurchaseOrderReceiptEntity receipt;
+    private GoodReceiptEntity receipt;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "delivery_detail_id", nullable = false)
@@ -31,15 +31,6 @@ public class PurchaseOrderReceiptDetailEntity {
 
     @Column(name = "received_quantity", precision = 18, scale = 5, nullable = false)
     private BigDecimal receivedQuantity = BigDecimal.ZERO;
-
-    @Column(name = "damaged_quantity", precision = 18, scale = 5, nullable = false)
-    private BigDecimal damagedQuantity = BigDecimal.ZERO;
-
-    @Column(name = "shortage_quantity", precision = 18, scale = 5, nullable = false)
-    private BigDecimal shortageQuantity = BigDecimal.ZERO;
-
-    @Column(name = "excess_quantity", precision = 18, scale = 5, nullable = false)
-    private BigDecimal excessQuantity = BigDecimal.ZERO;
 
     @Column(name = "lot_no", length = 100)
     private String lotNo;
@@ -56,7 +47,7 @@ public class PurchaseOrderReceiptDetailEntity {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof PurchaseOrderReceiptDetailEntity that)) return false;
+        if (!(o instanceof GoodReceiptDetailEntity that)) return false;
         return id != null && id.equals(that.id);
     }
 

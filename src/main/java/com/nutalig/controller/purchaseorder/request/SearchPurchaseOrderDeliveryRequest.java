@@ -18,6 +18,7 @@ public class SearchPurchaseOrderDeliveryRequest {
     private String keyword;
     private String shippingMethod;
     private PurchaseOrderDeliveryStatus status;
+    private List<PurchaseOrderDeliveryStatus> statuses;
     private DeliveryContainerStatus containerStatus;
     private List<DeliveryContainerStatus> containerStatuses;
     private LocalDate shippedDateStart;

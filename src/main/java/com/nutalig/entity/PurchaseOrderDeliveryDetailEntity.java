@@ -1,5 +1,6 @@
 package com.nutalig.entity;
 
+import com.nutalig.constant.PurchaseOrderDeliveryDetailReceiveStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -47,6 +48,25 @@ public class PurchaseOrderDeliveryDetailEntity {
 
     @Column(name = "pieces_per_carton", precision = 18, scale = 5)
     private BigDecimal piecesPerCarton;
+
+    @Column(name = "received_carton_count", precision = 18, scale = 5)
+    private BigDecimal receivedCartonCount;
+
+    @Column(name = "received_pieces_per_carton", precision = 18, scale = 5)
+    private BigDecimal receivedPiecesPerCarton;
+
+    @Column(name = "received_quantity", precision = 18, scale = 5)
+    private BigDecimal receivedQuantity;
+
+    @Column(name = "warehouse_received_at")
+    private java.time.ZonedDateTime warehouseReceivedAt;
+
+    @Column(name = "warehouse_received_by", length = 100)
+    private String warehouseReceivedBy;
+
+    @Enumerated(EnumType.STRING)
+    @Column(name = "receive_status", nullable = false, length = 30)
+    private PurchaseOrderDeliveryDetailReceiveStatus receiveStatus = PurchaseOrderDeliveryDetailReceiveStatus.PENDING;
 
     @Column(name = "net_weight_kg", precision = 18, scale = 4)
     private BigDecimal netWeightKg;

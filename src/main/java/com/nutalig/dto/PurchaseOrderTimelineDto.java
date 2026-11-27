@@ -2,6 +2,7 @@ package com.nutalig.dto;
 
 import com.nutalig.constant.PurchaseOrderStatus;
 import com.nutalig.constant.PurchaseOrderMilestoneStatus;
+import com.nutalig.constant.PurchaseOrderDeliveryStatus;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -20,6 +21,18 @@ public class PurchaseOrderTimelineDto {
     private LocalDate productionCompletedDate;
     private Boolean overdue;
     private List<Event> events;
+    private List<Delivery> deliveries;
+
+    @Data
+    public static class Delivery {
+        private Long id;
+        private String deliveryNo;
+        private PurchaseOrderDeliveryStatus status;
+        private ZonedDateTime shippedAt;
+        private LocalDate inTransitDate;
+        private LocalDate expectedWarehouseDate;
+        private ZonedDateTime receivedAt;
+    }
 
     @Data
     public static class Event {

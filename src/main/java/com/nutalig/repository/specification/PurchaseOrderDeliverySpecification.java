@@ -38,7 +38,10 @@ public final class PurchaseOrderDeliverySpecification {
                 filters.add(root.get("containerStatus").in(request.getContainerStatuses()));
             else if (request.getContainerStatus() != null)
                 filters.add(cb.equal(root.get("containerStatus"), request.getContainerStatus()));
-            if (request.getStatus() != null) filters.add(cb.equal(root.get("status"), request.getStatus()));
+            if (request.getStatuses() != null && !request.getStatuses().isEmpty())
+                filters.add(root.get("status").in(request.getStatuses()));
+            else if (request.getStatus() != null)
+                filters.add(cb.equal(root.get("status"), request.getStatus()));
             if (StringUtils.isNotBlank(request.getShippingMethod())) {
                 String method = request.getShippingMethod().trim().toUpperCase(Locale.ROOT);
                 filters.add("SEA".equals(method)

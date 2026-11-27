@@ -8,7 +8,7 @@ import com.nutalig.entity.PurchaseOrderDetailComponentEntity;
 import com.nutalig.entity.PurchaseOrderDetailEntity;
 import com.nutalig.entity.PurchaseOrderEntity;
 import com.nutalig.repository.PurchaseOrderDeliveryRepository;
-import com.nutalig.repository.PurchaseOrderReceiptRepository;
+import com.nutalig.repository.GoodReceiptRepository;
 import com.nutalig.utils.DateUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -32,11 +32,12 @@ public class PurchaseOrderStatusService {
             PurchaseOrderDeliveryStatus.IN_TRANSIT,
             PurchaseOrderDeliveryStatus.PARTIALLY_RECEIVED,
             PurchaseOrderDeliveryStatus.RECEIVED_WITH_ISSUE,
-            PurchaseOrderDeliveryStatus.RECEIVED_AT_WAREHOUSE
+            PurchaseOrderDeliveryStatus.RECEIVED_AT_WAREHOUSE,
+            PurchaseOrderDeliveryStatus.STORE_RECEIVE_CONFIRMED
     );
 
     private final PurchaseOrderDeliveryRepository purchaseOrderDeliveryRepository;
-    private final PurchaseOrderReceiptRepository purchaseOrderReceiptRepository;
+    private final GoodReceiptRepository purchaseOrderReceiptRepository;
 
     @Transactional
     public void refresh(PurchaseOrderEntity purchaseOrder) {
@@ -52,10 +53,10 @@ public class PurchaseOrderStatusService {
         Map<DeliveryKey, BigDecimal> produced = new HashMap<>();
         Map<DeliveryKey, BigDecimal> shipped = new HashMap<>();
         Map<DeliveryKey, BigDecimal> received = new HashMap<>();
-        List<com.nutalig.entity.PurchaseOrderReceiptEntity> confirmedReceipts =
+        List<com.nutalig.entity.GoodReceiptEntity> confirmedReceipts =
                 purchaseOrderReceiptRepository.findByPurchaseOrder_PurchaseOrderNoOrderByCreatedDateDesc(
                         purchaseOrder.getPurchaseOrderNo()).stream()
-                        .filter(receipt -> receipt.getStatus() == com.nutalig.constant.PurchaseOrderReceiptStatus.CONFIRMED)
+                        .filter(receipt -> receipt.getStatus() == com.nutalig.constant.GoodReceiptStatus.CONFIRMED)
                         .toList();
         List<PurchaseOrderDeliveryEntity> deliveries = purchaseOrderDeliveryRepository
                 .findAllByPurchaseOrder_PurchaseOrderNo(purchaseOrder.getPurchaseOrderNo());
@@ -70,7 +71,8 @@ public class PurchaseOrderStatusService {
                 BigDecimal quantity = valueOrZero(detail.getQuantity());
                 add(produced, key, quantity);
                 if (SHIPPED_STATUSES.contains(delivery.getStatus())) add(shipped, key, quantity);
-                if (delivery.getStatus() == PurchaseOrderDeliveryStatus.RECEIVED_AT_WAREHOUSE
+                if ((delivery.getStatus() == PurchaseOrderDeliveryStatus.RECEIVED_AT_WAREHOUSE
+                        || delivery.getStatus() == PurchaseOrderDeliveryStatus.STORE_RECEIVE_CONFIRMED)
                         && confirmedReceipts.stream().noneMatch(receipt ->
                         receipt.getDelivery() != null && Objects.equals(receipt.getDelivery().getId(), delivery.getId()))) {
                     add(received, key, quantity);

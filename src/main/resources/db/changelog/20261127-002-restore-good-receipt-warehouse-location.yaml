@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261127-002-restore-good-receipt-warehouse-location
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: good_receipt_detail
+      changes:
+        - addColumn:
+            tableName: good_receipt_detail
+            columns:
+              - column:
+                  name: warehouse_location_id
+                  type: BIGINT
+        - addColumn:
+            tableName: good_receipt_stock_movement
+            columns:
+              - column:
+                  name: warehouse_location_id
+                  type: BIGINT

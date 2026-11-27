@@ -1058,8 +1058,7 @@ public class DashboardService {
         if (employee == null) {
             return "-";
         }
-        return StringUtils.defaultIfBlank(employee.getNickName(),
-                StringUtils.trimToEmpty(employee.getFirstNameTh()) + " " + StringUtils.trimToEmpty(employee.getLastNameTh())).trim();
+        return com.nutalig.utils.EmployeeDisplayNameUtil.format(employee);
     }
 
     private DashboardDistributionChartDto buildCustomerTypeCountChart(List<RfqHeaderEntity> rfqs, String roleCode, List<LocalDate> months) {

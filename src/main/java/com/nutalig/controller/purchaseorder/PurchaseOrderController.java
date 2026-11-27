@@ -14,7 +14,8 @@ import com.nutalig.controller.purchaseorder.request.SearchPendingSupplierPayment
 import com.nutalig.controller.purchaseorder.request.PurchaseOrderCbmPreviewRequest;
 import com.nutalig.controller.purchaseorder.request.UpdatePurchaseOrderRequest;
 import com.nutalig.controller.purchaseorder.request.UpdatePurchaseOrderDeliveryRequest;
-import com.nutalig.controller.purchaseorder.request.CreatePurchaseOrderReceiptRequest;
+import com.nutalig.controller.purchaseorder.request.CreateGoodReceiptRequest;
+import com.nutalig.controller.purchaseorder.request.MarkPurchaseOrderDeliveryDetailReceivedRequest;
 import com.nutalig.controller.purchaseorder.request.StartPurchaseOrderRunRequest;
 import com.nutalig.controller.purchaseorder.request.UpdatePurchaseOrderPaymentRequest;
 import com.nutalig.controller.purchaseorder.request.UpdatePurchaseOrderMilestoneRequest;
@@ -35,6 +36,7 @@ import com.nutalig.entity.PurchaseOrderEntity;
 import com.nutalig.exception.DataNotFoundException;
 import com.nutalig.exception.InvalidRequestException;
 import com.nutalig.service.PurchaseOrderService;
+import com.nutalig.service.PurchaseOrderDeliveryDetailReceivingService;
 import com.nutalig.service.PurchaseOrderPaymentService;
 import com.nutalig.service.PurchaseOrderPaymentInstructionService;
 import com.nutalig.service.PurchaseOrderPaymentScheduleService;
@@ -64,6 +66,7 @@ public class PurchaseOrderController {
     private final PurchaseOrderPaymentScheduleService purchaseOrderPaymentScheduleService;
     private final PendingSupplierPaymentService pendingSupplierPaymentService;
     private final com.nutalig.service.PurchaseOrderReceivingService purchaseOrderReceivingService;
+    private final PurchaseOrderDeliveryDetailReceivingService deliveryDetailReceivingService;
 
     @GetMapping("/production-calendar")
     @PreAuthorize("hasAuthority('PERM_PURCHASE_ORDER_TRACKING')")
@@ -156,19 +159,32 @@ public class PurchaseOrderController {
 
     @GetMapping("/{id}/deliveries/{deliveryId}/receive")
     @PreAuthorize("hasAnyAuthority('PERM_PURCHASE_ORDER_RECEIVE_VIEW', 'PERM_PURCHASE_ORDER_VIEW')")
-    public GeneralResponse<com.nutalig.dto.PurchaseOrderReceiptDto> getReceiveContext(
+    public GeneralResponse<com.nutalig.dto.GoodReceiptDto> getReceiveContext(
             @PathVariable("id") String id,
             @PathVariable("deliveryId") Long deliveryId
     ) throws DataNotFoundException, InvalidRequestException {
         return new GeneralResponse<>(SUCCESS, purchaseOrderReceivingService.getReceiveContext(id, deliveryId));
     }
 
-    @PostMapping("/{id}/deliveries/{deliveryId}/receipts")
+    @PostMapping("/{id}/deliveries/{deliveryId}/details/{deliveryDetailId}/warehouse-receive")
     @PreAuthorize("hasAuthority('PERM_PURCHASE_ORDER_RECEIVE_CONFIRM')")
-    public GeneralResponse<com.nutalig.dto.PurchaseOrderReceiptDto> createDeliveryReceipt(
+    public GeneralResponse<com.nutalig.dto.PurchaseOrderDeliveryDetailDto> receiveDeliveryDetail(
             @PathVariable("id") String id,
             @PathVariable("deliveryId") Long deliveryId,
-            @RequestBody CreatePurchaseOrderReceiptRequest request,
+            @PathVariable("deliveryDetailId") Long deliveryDetailId,
+            @RequestBody MarkPurchaseOrderDeliveryDetailReceivedRequest request,
+            @RequestHeader("userId") String userId
+    ) throws DataNotFoundException, InvalidRequestException, com.nutalig.exception.ConflictException {
+        return new GeneralResponse<>(SUCCESS, deliveryDetailReceivingService.receive(
+                id, deliveryId, deliveryDetailId, request, userId));
+    }
+
+    @PostMapping("/{id}/deliveries/{deliveryId}/receipts")
+    @PreAuthorize("hasAuthority('PERM_PURCHASE_ORDER_RECEIVE_CONFIRM')")
+    public GeneralResponse<com.nutalig.dto.GoodReceiptDto> createDeliveryReceipt(
+            @PathVariable("id") String id,
+            @PathVariable("deliveryId") Long deliveryId,
+            @RequestBody CreateGoodReceiptRequest request,
             @RequestHeader("userId") String userId
     ) throws DataNotFoundException, InvalidRequestException {
         return new GeneralResponse<>(SUCCESS, purchaseOrderReceivingService.createReceipt(id, deliveryId, request, userId));
@@ -176,7 +192,7 @@ public class PurchaseOrderController {
 
     @GetMapping("/{id}/deliveries/{deliveryId}/receipts")
     @PreAuthorize("hasAnyAuthority('PERM_PURCHASE_ORDER_RECEIVE_VIEW', 'PERM_PURCHASE_ORDER_VIEW')")
-    public GeneralResponse<List<com.nutalig.dto.PurchaseOrderReceiptDto>> getDeliveryReceipts(
+    public GeneralResponse<List<com.nutalig.dto.GoodReceiptDto>> getDeliveryReceipts(
             @PathVariable("id") String id,
             @PathVariable("deliveryId") Long deliveryId
     ) throws DataNotFoundException, InvalidRequestException {

@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261126-004-rename-purchase-order-receipt-to-good-receipt
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: purchase_order_receipt
+        - not:
+            - tableExists:
+                tableName: good_receipt
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              RENAME TABLE
+                  purchase_order_receipt_detail TO good_receipt_detail,
+                  purchase_order_receipt_stock_movement TO good_receipt_stock_movement,
+                  purchase_order_receipt TO good_receipt;

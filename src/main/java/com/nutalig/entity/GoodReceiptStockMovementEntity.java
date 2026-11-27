@@ -1,6 +1,6 @@
 package com.nutalig.entity;
 
-import com.nutalig.constant.PurchaseOrderReceiptStockMovementType;
+import com.nutalig.constant.GoodReceiptStockMovementType;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -11,19 +11,19 @@ import java.time.ZonedDateTime;
 @Getter
 @Setter
 @Entity
-@Table(name = "purchase_order_receipt_stock_movement")
-public class PurchaseOrderReceiptStockMovementEntity {
+@Table(name = "good_receipt_stock_movement")
+public class GoodReceiptStockMovementEntity {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "receipt_no", referencedColumnName = "receipt_no", nullable = false)
-    private PurchaseOrderReceiptEntity receipt;
+    private GoodReceiptEntity receipt;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "receipt_detail_id", nullable = false)
-    private PurchaseOrderReceiptDetailEntity receiptDetail;
+    private GoodReceiptDetailEntity receiptDetail;
 
     @Column(name = "delivery_detail_id", nullable = false)
     private Long deliveryDetailId;
@@ -45,7 +45,7 @@ public class PurchaseOrderReceiptStockMovementEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "movement_type", nullable = false, length = 30)
-    private PurchaseOrderReceiptStockMovementType movementType;
+    private GoodReceiptStockMovementType movementType;
 
     @Column(name = "quantity", precision = 18, scale = 5, nullable = false)
     private BigDecimal quantity;
@@ -58,5 +58,5 @@ public class PurchaseOrderReceiptStockMovementEntity {
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "reverse_of_id")
-    private PurchaseOrderReceiptStockMovementEntity reverseOf;
+    private GoodReceiptStockMovementEntity reverseOf;
 }

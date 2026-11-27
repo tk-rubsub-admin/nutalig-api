@@ -1,0 +1,39 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261126-003-add-delivery-detail-warehouse-receive
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: purchase_order_delivery_detail
+      changes:
+        - addColumn:
+            tableName: purchase_order_delivery_detail
+            columns:
+              - column:
+                  name: received_carton_count
+                  type: DECIMAL(18,5)
+              - column:
+                  name: received_pieces_per_carton
+                  type: DECIMAL(18,5)
+              - column:
+                  name: received_quantity
+                  type: DECIMAL(18,5)
+              - column:
+                  name: warehouse_received_at
+                  type: DATETIME(6)
+              - column:
+                  name: warehouse_received_by
+                  type: VARCHAR(100)
+              - column:
+                  name: receive_status
+                  type: VARCHAR(30)
+                  defaultValue: PENDING
+                  constraints:
+                    nullable: false
+        - createIndex:
+            tableName: purchase_order_delivery_detail
+            indexName: idx_po_delivery_detail_receive_status
+            columns:
+              - column:
+                  name: receive_status

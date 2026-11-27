@@ -1,0 +1,31 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261126-002-add-component-dictionary-permissions
+      author: codex
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              INSERT INTO permission (code, name_th, name_en, `group`, created_at)
+              VALUES
+                ('PERM_COMPONENT_DICTIONARY_VIEW', 'ดูพจนานุกรมชิ้นส่วน', 'View component dictionary', 'master_data', NOW(6)),
+                ('PERM_COMPONENT_DICTIONARY_CREATE', 'สร้างพจนานุกรมชิ้นส่วน', 'Create component dictionary', 'master_data', NOW(6)),
+                ('PERM_COMPONENT_DICTIONARY_EDIT', 'แก้ไขพจนานุกรมชิ้นส่วน', 'Edit component dictionary', 'master_data', NOW(6))
+              ON DUPLICATE KEY UPDATE name_th = VALUES(name_th), name_en = VALUES(name_en), `group` = VALUES(`group`);
+
+              INSERT IGNORE INTO role_permission (role_code, permission_code) VALUES
+                ('SUPER_ADMIN', 'PERM_COMPONENT_DICTIONARY_VIEW'),
+                ('SUPER_ADMIN', 'PERM_COMPONENT_DICTIONARY_CREATE'),
+                ('SUPER_ADMIN', 'PERM_COMPONENT_DICTIONARY_EDIT'),
+                ('ADMIN', 'PERM_COMPONENT_DICTIONARY_VIEW'),
+                ('ADMIN', 'PERM_COMPONENT_DICTIONARY_CREATE'),
+                ('ADMIN', 'PERM_COMPONENT_DICTIONARY_EDIT'),
+                ('PROCUREMENT', 'PERM_COMPONENT_DICTIONARY_VIEW'),
+                ('PROCUREMENT', 'PERM_COMPONENT_DICTIONARY_CREATE'),
+                ('PROCUREMENT', 'PERM_COMPONENT_DICTIONARY_EDIT'),
+                ('PROCUREMENT_ADMIN', 'PERM_COMPONENT_DICTIONARY_VIEW'),
+                ('PROCUREMENT_ADMIN', 'PERM_COMPONENT_DICTIONARY_CREATE'),
+                ('PROCUREMENT_ADMIN', 'PERM_COMPONENT_DICTIONARY_EDIT'),
+                ('PROCUREMENT_MANAGER', 'PERM_COMPONENT_DICTIONARY_VIEW'),
+                ('PROCUREMENT_MANAGER', 'PERM_COMPONENT_DICTIONARY_CREATE'),
+                ('PROCUREMENT_MANAGER', 'PERM_COMPONENT_DICTIONARY_EDIT');

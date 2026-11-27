@@ -1,6 +1,7 @@
 package com.nutalig.dto;
 
-import com.nutalig.constant.PurchaseOrderReceiptStatus;
+import com.nutalig.constant.GoodReceiptStatus;
+import com.nutalig.constant.PurchaseOrderDeliveryStatus;
 import lombok.Data;
 
 import java.time.LocalDate;
@@ -8,11 +9,12 @@ import java.time.ZonedDateTime;
 import java.util.List;
 
 @Data
-public class PurchaseOrderReceiptDto {
+public class GoodReceiptDto {
     private String receiptNo;
     private String purchaseOrderNo;
     private Long deliveryId;
     private String deliveryNo;
+    private PurchaseOrderDeliveryStatus deliveryStatus;
     private String supplierName;
     private String shippingMethod;
     private String trackingNumber;
@@ -22,8 +24,8 @@ public class PurchaseOrderReceiptDto {
     private Long warehouseId;
     private LocalDate receivedDate;
     private String receivedBy;
-    private PurchaseOrderReceiptStatus status;
+    private GoodReceiptStatus status;
     private String remark;
     private ZonedDateTime createdDate;
-    private List<PurchaseOrderReceiptDetailDto> details;
+    private List<GoodReceiptDetailDto> details;
 }

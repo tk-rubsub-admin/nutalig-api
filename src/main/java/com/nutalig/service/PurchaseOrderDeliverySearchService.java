@@ -8,6 +8,7 @@ import com.nutalig.dto.PurchaseOrderDeliverySearchDto;
 import com.nutalig.exception.InvalidRequestException;
 import com.nutalig.mapper.PurchaseOrderDeliveryMapper;
 import com.nutalig.repository.PurchaseOrderDeliveryRepository;
+import com.nutalig.repository.UserRepository;
 import com.nutalig.repository.specification.PurchaseOrderDeliverySpecification;
 import lombok.RequiredArgsConstructor;
 import org.springframework.data.domain.PageRequest;
@@ -20,6 +21,7 @@ import java.util.Set;
 @RequiredArgsConstructor
 public class PurchaseOrderDeliverySearchService {
     private final PurchaseOrderDeliveryRepository repository;
+    private final UserRepository userRepository;
     private static final Set<String> SORT_FIELDS = Set.of("id", "deliveryNo", "shippedAt", "expectedWarehouseDate", "createdDate");
 
     @Transactional(readOnly = true)
@@ -43,7 +45,7 @@ public class PurchaseOrderDeliverySearchService {
         Sort sort = Sort.by(direction, sortBy);
         if (!"id".equals(sortBy)) sort = sort.and(Sort.by(Sort.Direction.DESC, "id"));
         var results = repository.findAll(PurchaseOrderDeliverySpecification.search(request), PageRequest.of(page - 1, size, sort))
-                .map(PurchaseOrderDeliveryMapper::toSearchDto);
+                .map(delivery -> PurchaseOrderDeliveryMapper.toSearchDto(delivery, userRepository));
         Pageable<PurchaseOrderDeliverySearchDto> response = new Pageable<>();
         response.setRecords(results.getContent());
         response.setPagination(Pagination.build(results));

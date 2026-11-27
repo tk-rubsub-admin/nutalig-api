@@ -1,10 +1,10 @@
 package com.nutalig.service;
 
-import com.nutalig.constant.PurchaseOrderReceiptStockMovementType;
-import com.nutalig.entity.PurchaseOrderReceiptDetailEntity;
-import com.nutalig.entity.PurchaseOrderReceiptEntity;
-import com.nutalig.entity.PurchaseOrderReceiptStockMovementEntity;
-import com.nutalig.repository.PurchaseOrderReceiptStockMovementRepository;
+import com.nutalig.constant.GoodReceiptStockMovementType;
+import com.nutalig.entity.GoodReceiptDetailEntity;
+import com.nutalig.entity.GoodReceiptEntity;
+import com.nutalig.entity.GoodReceiptStockMovementEntity;
+import com.nutalig.repository.GoodReceiptStockMovementRepository;
 import com.nutalig.utils.DateUtil;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -15,28 +15,28 @@ import java.time.ZonedDateTime;
 
 @Service
 @RequiredArgsConstructor
-public class PurchaseOrderReceiptStockMovementService {
-    private final PurchaseOrderReceiptStockMovementRepository movementRepository;
+public class GoodReceiptStockMovementService {
+    private final GoodReceiptStockMovementRepository movementRepository;
 
     @Transactional
-    public void recordReceipt(PurchaseOrderReceiptEntity receipt, String userId) {
-        for (PurchaseOrderReceiptDetailEntity detail : receipt.getDetails()) {
+    public void recordReceipt(GoodReceiptEntity receipt, String userId) {
+        for (GoodReceiptDetailEntity detail : receipt.getDetails()) {
             BigDecimal received = valueOrZero(detail.getReceivedQuantity());
             if (received.signum() <= 0) continue;
-            PurchaseOrderReceiptStockMovementEntity movement = newMovement(
-                    receipt, detail, received, PurchaseOrderReceiptStockMovementType.RECEIPT, userId);
+            GoodReceiptStockMovementEntity movement = newMovement(
+                    receipt, detail, received, GoodReceiptStockMovementType.RECEIPT, userId);
             movementRepository.save(movement);
         }
     }
 
     @Transactional
-    public void reverseReceipt(PurchaseOrderReceiptEntity receipt, String userId) {
+    public void reverseReceipt(GoodReceiptEntity receipt, String userId) {
         movementRepository.findByReceipt_ReceiptNoAndMovementType(
-                        receipt.getReceiptNo(), PurchaseOrderReceiptStockMovementType.RECEIPT)
+                        receipt.getReceiptNo(), GoodReceiptStockMovementType.RECEIPT)
                 .stream()
                 .filter(movement -> !movementRepository.existsByReverseOf_Id(movement.getId()))
                 .forEach(movement -> {
-                    PurchaseOrderReceiptStockMovementEntity reverse = new PurchaseOrderReceiptStockMovementEntity();
+                    GoodReceiptStockMovementEntity reverse = new GoodReceiptStockMovementEntity();
                     reverse.setReceipt(receipt);
                     reverse.setReceiptDetail(movement.getReceiptDetail());
                     reverse.setDeliveryDetailId(movement.getDeliveryDetailId());
@@ -45,7 +45,7 @@ public class PurchaseOrderReceiptStockMovementService {
                     reverse.setPurchaseOrderDetailId(movement.getPurchaseOrderDetailId());
                     reverse.setPurchaseOrderDetailComponentId(movement.getPurchaseOrderDetailComponentId());
                     reverse.setItemName(movement.getItemName());
-                    reverse.setMovementType(PurchaseOrderReceiptStockMovementType.REVERSE_RECEIPT);
+                    reverse.setMovementType(GoodReceiptStockMovementType.REVERSE_RECEIPT);
                     reverse.setQuantity(movement.getQuantity().negate());
                     reverse.setMovementAt(ZonedDateTime.now(DateUtil.getTimeZone()));
                     reverse.setCreatedBy(userId);
@@ -54,15 +54,15 @@ public class PurchaseOrderReceiptStockMovementService {
                 });
     }
 
-    private PurchaseOrderReceiptStockMovementEntity newMovement(
-            PurchaseOrderReceiptEntity receipt,
-            PurchaseOrderReceiptDetailEntity detail,
+    private GoodReceiptStockMovementEntity newMovement(
+            GoodReceiptEntity receipt,
+            GoodReceiptDetailEntity detail,
             BigDecimal quantity,
-            PurchaseOrderReceiptStockMovementType type,
+            GoodReceiptStockMovementType type,
             String userId
     ) {
         var deliveryDetail = detail.getDeliveryDetail();
-        var movement = new PurchaseOrderReceiptStockMovementEntity();
+        var movement = new GoodReceiptStockMovementEntity();
         movement.setReceipt(receipt);
         movement.setReceiptDetail(detail);
         movement.setDeliveryDetailId(deliveryDetail.getId());

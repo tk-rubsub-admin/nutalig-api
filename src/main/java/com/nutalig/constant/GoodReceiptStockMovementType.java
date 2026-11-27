@@ -1,6 +1,6 @@
 package com.nutalig.constant;
 
-public enum PurchaseOrderReceiptStockMovementType {
+public enum GoodReceiptStockMovementType {
     RECEIPT,
     REVERSE_RECEIPT
 }

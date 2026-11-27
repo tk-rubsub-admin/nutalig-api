@@ -1,0 +1,24 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261127-001-remove-good-receipt-issue-fields
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: good_receipt_detail
+      changes:
+        - dropColumn:
+            tableName: good_receipt_detail
+            columnName: damaged_quantity
+        - dropColumn:
+            tableName: good_receipt_detail
+            columnName: shortage_quantity
+        - dropColumn:
+            tableName: good_receipt_detail
+            columnName: excess_quantity
+        - dropColumn:
+            tableName: good_receipt_detail
+            columnName: warehouse_location_id
+        - dropColumn:
+            tableName: good_receipt_stock_movement
+            columnName: warehouse_location_id

@@ -33,6 +33,19 @@ public class CartonLabelController {
                 purchaseOrderNo, detailId, packageId, componentId, format));
     }
 
+    @GetMapping("/{purchaseOrderNo}/deliveries/{deliveryId}/details/{deliveryDetailId}/carton-label")
+    @PreAuthorize("hasAuthority('PERM_PURCHASE_ORDER_VIEW')")
+    public ResponseEntity<DownloadDocumentDto> generateDeliveryLabel(
+            @PathVariable String purchaseOrderNo,
+            @PathVariable Long deliveryId,
+            @PathVariable Long deliveryDetailId,
+            @RequestParam(required = false) Long componentId,
+            @RequestParam(defaultValue = "PDF") ExportFileFormat format
+    ) throws Exception {
+        return ResponseEntity.ok(cartonLabelService.generateDeliveryLabel(
+                purchaseOrderNo, deliveryId, deliveryDetailId, componentId, format));
+    }
+
     @GetMapping("/carton-label/scan")
     @PreAuthorize("hasAnyAuthority('PERM_PURCHASE_ORDER_VIEW', 'PERM_PURCHASE_ORDER_RECEIVE_VIEW')")
     public GeneralResponse<CartonLabelScanDto> scan(@RequestParam String token)

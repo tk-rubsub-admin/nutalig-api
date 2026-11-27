@@ -61,6 +61,7 @@ import java.util.stream.Collectors;
 import static com.nutalig.constant.BusinessConstant.DocumentPrefix.PURCHASE_ORDER_PREFIX;
 import static com.nutalig.repository.specification.PurchaseOrderSpecification.*;
 import static com.nutalig.utils.ShippingMethodUtil.getShippingMethodLabel;
+import static com.nutalig.utils.EmployeeDisplayNameUtil.format;
 import static java.time.ZonedDateTime.now;
 
 @Slf4j
@@ -1193,6 +1194,19 @@ public class PurchaseOrderService {
         result.setProductionCompletedDate(entity.getProductionCompletedDate());
         result.setOverdue(isProductionOverdue(entity));
         result.setEvents(purchaseOrderMilestoneService.getTimelineEvents(entity));
+        result.setDeliveries(entity.getDeliveries().stream()
+                .map(delivery -> {
+                    PurchaseOrderTimelineDto.Delivery dto = new PurchaseOrderTimelineDto.Delivery();
+                    dto.setId(delivery.getId());
+                    dto.setDeliveryNo(delivery.getDeliveryNo());
+                    dto.setStatus(delivery.getStatus());
+                    dto.setShippedAt(delivery.getShippedAt());
+                    dto.setInTransitDate(delivery.getInTransitDate());
+                    dto.setExpectedWarehouseDate(delivery.getExpectedWarehouseDate());
+                    dto.setReceivedAt(delivery.getReceivedAt());
+                    return dto;
+                })
+                .toList());
         return result;
     }
 
@@ -1866,7 +1880,7 @@ public class PurchaseOrderService {
         dto.setPurchaseOrderNo(entity.getPurchaseOrderNo());
         dto.setSalesOrderNo(entity.getSalesOrder() != null ? entity.getSalesOrder().getSalesOrderNo() : null);
         dto.setSalesName(entity.getSalesOrder() != null && entity.getSalesOrder().getSales() != null
-                ? entity.getSalesOrder().getSales().getNickName() : null);
+                ? com.nutalig.utils.EmployeeDisplayNameUtil.format(entity.getSalesOrder().getSales()) : null);
         dto.setSupplierName(StringUtils.defaultIfBlank(entity.getSupplierNameSnapshot(),
                 entity.getSupplier() != null ? entity.getSupplier().getSupplierName() : null));
         dto.setCustomer(entity.getSalesOrder() != null
@@ -2458,7 +2472,7 @@ public class PurchaseOrderService {
             return null;
         }
         EmployeeEntity sales = purchaseOrderEntity.getSalesOrder().getSales();
-        return StringUtils.trimToNull((StringUtils.defaultString(sales.getFirstNameTh()) + " " + StringUtils.defaultString(sales.getLastNameTh())).trim());
+        return format(sales);
     }
 
     private String resolveSalesMobileNo(PurchaseOrderEntity purchaseOrderEntity) {
@@ -2474,10 +2488,7 @@ public class PurchaseOrderService {
         }
         if (purchaseOrderEntity.getCreatedBy().getEmployeeEntity() != null) {
             EmployeeEntity employee = purchaseOrderEntity.getCreatedBy().getEmployeeEntity();
-            String fullName = (StringUtils.defaultString(employee.getFirstNameTh()) + " " + StringUtils.defaultString(employee.getLastNameTh())).trim();
-            if (StringUtils.isNotBlank(fullName)) {
-                return fullName;
-            }
+            return format(employee);
         }
         return StringUtils.defaultIfBlank(purchaseOrderEntity.getCreatedBy().getDisplayName(), purchaseOrderEntity.getCreatedBy().getUsername());
     }
@@ -2564,6 +2575,8 @@ public class PurchaseOrderService {
         PurchaseOrderDto dto = new PurchaseOrderDto();
         dto.setPurchaseOrderNo(entity.getPurchaseOrderNo());
         dto.setSalesOrderNo(entity.getSalesOrder() != null ? entity.getSalesOrder().getSalesOrderNo() : null);
+        dto.setSalesName(resolveSalesName(entity));
+        dto.setProcurementName(resolveProcurementName(entity));
         dto.setDeliveryDate(entity.getSalesOrder() != null && entity.getSalesOrder().getDeliveryDate() != null
                 ? entity.getSalesOrder().getDeliveryDate().format(DateUtil.DD_MM_YY)
                 : null);
@@ -2693,7 +2706,7 @@ public class PurchaseOrderService {
         dto.setDeliveries(purchaseOrderDeliveryRepository.findAllByPurchaseOrder_PurchaseOrderNo(entity.getPurchaseOrderNo())
                 .stream()
                 .map(delivery -> {
-                    PurchaseOrderDeliveryDto deliveryDto = PurchaseOrderDeliveryMapper.toDto(delivery);
+                    PurchaseOrderDeliveryDto deliveryDto = PurchaseOrderDeliveryMapper.toDto(delivery, userRepository);
                     deliveryDto.setSupplierShipping(buildSupplierShippingDto(delivery.getSupplierShipping()));
                     return deliveryDto;
                 })

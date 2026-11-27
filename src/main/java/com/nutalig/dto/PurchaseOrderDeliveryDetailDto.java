@@ -1,5 +1,6 @@
 package com.nutalig.dto;
 
+import com.nutalig.constant.PurchaseOrderDeliveryDetailReceiveStatus;
 import lombok.Data;
 
 import java.math.BigDecimal;
@@ -15,6 +16,13 @@ public class PurchaseOrderDeliveryDetailDto {
     private BigDecimal quantity;
     private BigDecimal cartonCount;
     private BigDecimal piecesPerCarton;
+    private BigDecimal receivedCartonCount;
+    private BigDecimal receivedPiecesPerCarton;
+    private BigDecimal receivedQuantity;
+    private PurchaseOrderDeliveryDetailReceiveStatus receiveStatus;
+    private java.time.ZonedDateTime warehouseReceivedAt;
+    private String warehouseReceivedBy;
+    private String warehouseReceivedByName;
     private BigDecimal netWeightKg;
     private BigDecimal grossWeightKg;
     private BigDecimal lengthCm;

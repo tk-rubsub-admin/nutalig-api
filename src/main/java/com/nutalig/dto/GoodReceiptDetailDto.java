@@ -6,7 +6,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 
 @Data
-public class PurchaseOrderReceiptDetailDto {
+public class GoodReceiptDetailDto {
     private Long id;
     private Long deliveryDetailId;
     private Long purchaseOrderDetailId;
@@ -15,9 +15,6 @@ public class PurchaseOrderReceiptDetailDto {
     private String componentName;
     private BigDecimal shippedQuantity;
     private BigDecimal receivedQuantity;
-    private BigDecimal damagedQuantity;
-    private BigDecimal shortageQuantity;
-    private BigDecimal excessQuantity;
     private BigDecimal receivedQuantityToDate;
     private BigDecimal remainingQuantity;
     private String lotNo;

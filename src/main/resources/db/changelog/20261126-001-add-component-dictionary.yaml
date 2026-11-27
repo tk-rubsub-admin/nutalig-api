@@ -1,0 +1,106 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261126-001-add-component-dictionary
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: component_dictionary
+      changes:
+        - createTable:
+            tableName: component_dictionary
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: component_code
+                  type: VARCHAR(100)
+              - column:
+                  name: name_th
+                  type: VARCHAR(255)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: name_en
+                  type: VARCHAR(255)
+              - column:
+                  name: name_zh
+                  type: VARCHAR(255)
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  defaultValue: ACTIVE
+                  constraints:
+                    nullable: false
+              - column:
+                  name: remark
+                  type: VARCHAR(1000)
+              - column:
+                  name: created_by
+                  type: VARCHAR(100)
+              - column:
+                  name: updated_by
+                  type: VARCHAR(100)
+              - column:
+                  name: created_date
+                  type: DATETIME(6)
+              - column:
+                  name: updated_date
+                  type: DATETIME(6)
+        - addUniqueConstraint:
+            tableName: component_dictionary
+            columnNames: component_code
+            constraintName: uk_component_dictionary_code
+        - createIndex:
+            tableName: component_dictionary
+            indexName: idx_component_dictionary_status
+            columns:
+              - column:
+                  name: status
+  - changeSet:
+      id: 20261126-002-link-component-dictionary
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: purchase_order_detail_component
+        - not:
+            - columnExists:
+                tableName: purchase_order_detail_component
+                columnName: component_dictionary_id
+      changes:
+        - addColumn:
+            tableName: purchase_order_detail_component
+            columns:
+              - column:
+                  name: component_dictionary_id
+                  type: BIGINT
+        - addForeignKeyConstraint:
+            baseTableName: purchase_order_detail_component
+            baseColumnNames: component_dictionary_id
+            referencedTableName: component_dictionary
+            referencedColumnNames: id
+            constraintName: fk_po_detail_component_dictionary
+        - createIndex:
+            tableName: purchase_order_detail_component
+            indexName: idx_po_detail_component_dictionary
+            columns:
+              - column:
+                  name: component_dictionary_id
+        - sql:
+            sql: |
+              INSERT INTO component_dictionary (component_code, name_th, status, created_date, updated_date)
+              SELECT component_code, MIN(component_name), 'ACTIVE', CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6)
+              FROM purchase_order_detail_component
+              WHERE component_code IS NOT NULL AND TRIM(component_code) <> ''
+              GROUP BY component_code;
+              UPDATE purchase_order_detail_component c
+              INNER JOIN component_dictionary d ON d.component_code = c.component_code
+              SET c.component_dictionary_id = d.id
+              WHERE c.component_dictionary_id IS NULL;

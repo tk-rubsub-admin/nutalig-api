@@ -1,6 +1,6 @@
 package com.nutalig.entity;
 
-import com.nutalig.constant.PurchaseOrderReceiptStatus;
+import com.nutalig.constant.GoodReceiptStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.Setter;
@@ -13,8 +13,8 @@ import java.util.Objects;
 @Getter
 @Setter
 @Entity
-@Table(name = "purchase_order_receipt")
-public class PurchaseOrderReceiptEntity extends AuditDateEntity {
+@Table(name = "good_receipt")
+public class GoodReceiptEntity extends AuditDateEntity {
     @Id
     @Column(name = "receipt_no", nullable = false, unique = true, length = 50)
     private String receiptNo;
@@ -39,16 +39,16 @@ public class PurchaseOrderReceiptEntity extends AuditDateEntity {
 
     @Enumerated(EnumType.STRING)
     @Column(name = "status", nullable = false, length = 20)
-    private PurchaseOrderReceiptStatus status = PurchaseOrderReceiptStatus.CONFIRMED;
+    private GoodReceiptStatus status = GoodReceiptStatus.CONFIRMED;
 
     @Column(name = "remark", length = 1000)
     private String remark;
 
     @OneToMany(mappedBy = "receipt", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("id asc")
-    private List<PurchaseOrderReceiptDetailEntity> details = new ArrayList<>();
+    private List<GoodReceiptDetailEntity> details = new ArrayList<>();
 
-    public void addDetail(PurchaseOrderReceiptDetailEntity detail) {
+    public void addDetail(GoodReceiptDetailEntity detail) {
         if (detail == null) return;
         details.add(detail);
         detail.setReceipt(this);
@@ -57,7 +57,7 @@ public class PurchaseOrderReceiptEntity extends AuditDateEntity {
     @Override
     public boolean equals(Object o) {
         if (this == o) return true;
-        if (!(o instanceof PurchaseOrderReceiptEntity that)) return false;
+        if (!(o instanceof GoodReceiptEntity that)) return false;
         return receiptNo != null && receiptNo.equals(that.receiptNo);
     }
 

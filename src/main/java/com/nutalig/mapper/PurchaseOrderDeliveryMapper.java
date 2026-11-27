@@ -2,6 +2,9 @@ package com.nutalig.mapper;
 
 import com.nutalig.dto.*;
 import com.nutalig.entity.PurchaseOrderDeliveryEntity;
+import com.nutalig.entity.UserEntity;
+import com.nutalig.repository.UserRepository;
+import com.nutalig.utils.EmployeeDisplayNameUtil;
 import org.apache.commons.lang3.StringUtils;
 import java.math.BigDecimal;
 import java.util.List;
@@ -11,10 +14,15 @@ public final class PurchaseOrderDeliveryMapper {
     private PurchaseOrderDeliveryMapper() {}
 
     public static PurchaseOrderDeliveryDto toDto(PurchaseOrderDeliveryEntity delivery) {
-        return populate(new PurchaseOrderDeliveryDto(), delivery);
+        return toDto(delivery, null);
     }
 
-    private static <T extends PurchaseOrderDeliveryDto> T populate(T deliveryDto, PurchaseOrderDeliveryEntity delivery) {
+    public static PurchaseOrderDeliveryDto toDto(PurchaseOrderDeliveryEntity delivery, UserRepository userRepository) {
+        return populate(new PurchaseOrderDeliveryDto(), delivery, userRepository);
+    }
+
+    private static <T extends PurchaseOrderDeliveryDto> T populate(T deliveryDto, PurchaseOrderDeliveryEntity delivery,
+                                                                    UserRepository userRepository) {
         deliveryDto.setId(delivery.getId());
         deliveryDto.setDeliveryNo(delivery.getDeliveryNo());
         deliveryDto.setPurchaseOrderNo(delivery.getPurchaseOrder().getPurchaseOrderNo());
@@ -69,7 +77,7 @@ public final class PurchaseOrderDeliveryMapper {
                 }).toList());
         deliveryDto.setReceipts(delivery.getReceipts().stream()
                 .map(receipt -> {
-                    PurchaseOrderReceiptDto receiptDto = new PurchaseOrderReceiptDto();
+                    GoodReceiptDto receiptDto = new GoodReceiptDto();
                     receiptDto.setReceiptNo(receipt.getReceiptNo());
                     receiptDto.setPurchaseOrderNo(delivery.getPurchaseOrder().getPurchaseOrderNo());
                     receiptDto.setDeliveryId(delivery.getId());
@@ -111,6 +119,13 @@ public final class PurchaseOrderDeliveryMapper {
             detailDto.setQuantity(detail.getQuantity());
             detailDto.setCartonCount(detail.getCartonCount());
             detailDto.setPiecesPerCarton(detail.getPiecesPerCarton());
+            detailDto.setReceivedCartonCount(detail.getReceivedCartonCount());
+            detailDto.setReceivedPiecesPerCarton(detail.getReceivedPiecesPerCarton());
+            detailDto.setReceivedQuantity(detail.getReceivedQuantity());
+            detailDto.setReceiveStatus(detail.getReceiveStatus());
+            detailDto.setWarehouseReceivedAt(detail.getWarehouseReceivedAt());
+            detailDto.setWarehouseReceivedBy(detail.getWarehouseReceivedBy());
+            detailDto.setWarehouseReceivedByName(resolveUserName(detail.getWarehouseReceivedBy(), userRepository));
             detailDto.setNetWeightKg(detail.getNetWeightKg());
             detailDto.setGrossWeightKg(detail.getGrossWeightKg());
             detailDto.setLengthCm(detail.getLengthCm());
@@ -124,7 +139,11 @@ public final class PurchaseOrderDeliveryMapper {
     }
 
     public static PurchaseOrderDeliverySearchDto toSearchDto(PurchaseOrderDeliveryEntity delivery) {
-        PurchaseOrderDeliverySearchDto dto = populate(new PurchaseOrderDeliverySearchDto(), delivery);
+        return toSearchDto(delivery, null);
+    }
+
+    public static PurchaseOrderDeliverySearchDto toSearchDto(PurchaseOrderDeliveryEntity delivery, UserRepository userRepository) {
+        PurchaseOrderDeliverySearchDto dto = populate(new PurchaseOrderDeliverySearchDto(), delivery, userRepository);
         var po = delivery.getPurchaseOrder();
         dto.setSalesOrderNo(po.getSalesOrder() == null ? null : po.getSalesOrder().getSalesOrderNo());
         dto.setSupplierId(po.getSupplier() == null ? null : po.getSupplier().getId());
@@ -141,6 +160,16 @@ public final class PurchaseOrderDeliveryMapper {
                         .map(PurchaseOrderDeliveryDetailDto::getCbmM3),
                 dto.getScrapBoxes().stream().map(PurchaseOrderDeliveryScrapBoxDto::getCbmM3)).toList()));
         return dto;
+    }
+
+    private static String resolveUserName(String userId, UserRepository userRepository) {
+        if (StringUtils.isBlank(userId) || userRepository == null) return userId;
+        UserEntity user = userRepository.findById(userId).orElse(null);
+        if (user == null) return userId;
+        String employeeName = EmployeeDisplayNameUtil.format(user.getEmployeeEntity());
+        return StringUtils.defaultIfBlank(employeeName,
+                StringUtils.defaultIfBlank(user.getDisplayName(),
+                        StringUtils.defaultIfBlank(user.getUsername(), userId)));
     }
 
     private static BigDecimal sumIfComplete(List<BigDecimal> values) {

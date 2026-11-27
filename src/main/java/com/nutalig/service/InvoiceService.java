@@ -1220,10 +1220,7 @@ public class InvoiceService {
         if (sales == null) {
             return null;
         }
-        return String.join(" ", List.of(
-                StringUtils.defaultString(sales.getFirstNameTh()),
-                StringUtils.defaultString(sales.getLastNameTh())
-        )).trim();
+        return com.nutalig.utils.EmployeeDisplayNameUtil.format(sales);
     }
 
     private void appendSnapshot(StringBuilder builder, String value) {
