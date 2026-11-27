@@ -5,6 +5,7 @@ import com.nutalig.controller.purchaseorder.request.SearchPurchaseOrderDeliveryR
 import com.nutalig.controller.request.PageableRequest;
 import com.nutalig.entity.*;
 import com.nutalig.repository.PurchaseOrderDeliveryRepository;
+import com.nutalig.repository.UserRepository;
 import com.nutalig.utils.DateUtil;
 import jakarta.persistence.Entity;
 import org.hibernate.cfg.Configuration;
@@ -43,7 +44,8 @@ class PurchaseOrderDeliverySearchIntegrationTest {
             }
             session.flush();session.clear();
             var repository=new JpaRepositoryFactory(session).getRepository(PurchaseOrderDeliveryRepository.class);
-            var service=new PurchaseOrderDeliverySearchService(repository);
+            var userRepository=new JpaRepositoryFactory(session).getRepository(UserRepository.class);
+            var service=new PurchaseOrderDeliverySearchService(repository, userRepository);
             var request=new SearchPurchaseOrderDeliveryRequest();request.setPurchaseOrderNo("PO-A");request.setSalesOrderNo("SO-A");request.setSupplierName("factory");request.setSupplierId(supplier.getId());request.setShippingMethod("SEA");request.setStatus(PurchaseOrderDeliveryStatus.HANDED_OVER_TO_CARRIER);
             request.setShippedDateStart(LocalDate.of(2026,10,24));request.setShippedDateEnd(LocalDate.of(2026,10,24));
             var result=service.search(request,new PageableRequest().setPage(1).setSize(10));
