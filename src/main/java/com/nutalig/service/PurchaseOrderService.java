@@ -1242,6 +1242,65 @@ public class PurchaseOrderService {
         return mapToDto(entity);
     }
 
+    @Transactional(rollbackFor = Exception.class)
+    public PurchaseOrderDto reserveDelivery(
+            String purchaseOrderNo,
+            String userId
+    ) throws DataNotFoundException, InvalidRequestException {
+        PurchaseOrderEntity purchaseOrder = purchaseOrderRepository.findByIdForUpdate(purchaseOrderNo)
+                .orElseThrow(() -> new DataNotFoundException("Purchase order " + purchaseOrderNo + " not found."));
+        validateProductionVisibility(purchaseOrder, userId);
+        if (purchaseOrder.getStatus() == PurchaseOrderStatus.CANCELLED
+                || purchaseOrder.getStatus() == PurchaseOrderStatus.CLOSED) {
+            throw new InvalidRequestException("ไม่สามารถจองเที่ยวส่งของใบสั่งซื้อที่ปิดหรือยกเลิกแล้วได้");
+        }
+
+        SupplierShippingEntity supplierShipping = purchaseOrder.getSupplierShipping();
+        SupplierShippingRouteEntity supplierShippingRoute = null;
+        if (supplierShipping != null && purchaseOrder.getSupplierShippingRouteIdSnapshot() != null) {
+            supplierShippingRoute = supplierShipping.getRoutes().stream()
+                    .filter(route -> Boolean.TRUE.equals(route.getActive()))
+                    .filter(route -> Objects.equals(route.getId(), purchaseOrder.getSupplierShippingRouteIdSnapshot()))
+                    .findFirst()
+                    .orElse(null);
+        }
+
+        PurchaseOrderDeliveryEntity delivery = new PurchaseOrderDeliveryEntity();
+        delivery.setPurchaseOrder(purchaseOrder);
+        delivery.setDeliveryNo(String.format(Locale.ROOT, "%s-D%03d", purchaseOrderNo,
+                purchaseOrderDeliveryRepository.countByPurchaseOrder_PurchaseOrderNo(purchaseOrderNo) + 1));
+        delivery.setSupplierShipping(supplierShipping);
+        delivery.setSupplierShippingRoute(supplierShippingRoute);
+        delivery.setShippingMethod(StringUtils.upperCase(StringUtils.trimToNull(
+                StringUtils.defaultIfBlank(purchaseOrder.getShippingMethodSnapshot(),
+                        supplierShipping != null && supplierShipping.getShippingMethod() != null
+                                ? supplierShipping.getShippingMethod().name() : null)), Locale.ROOT));
+        delivery.setShippingLocationNameSnapshot(deliveryLocationSnapshot(null, supplierShippingRoute));
+        delivery.setStatus(PurchaseOrderDeliveryStatus.DRAFT);
+        delivery.setCreatedBy(userId);
+        delivery.setUpdatedBy(userId);
+        int sortOrder = 0;
+        for (PurchaseOrderDetailEntity orderItem : purchaseOrder.getItems()) {
+            if (orderItem.getLineType() != null
+                    && !com.nutalig.constant.OrderLineType.PRODUCT.equals(orderItem.getLineType())) {
+                continue;
+            }
+            for (PurchaseOrderDetailComponentEntity component : orderItem.getComponents()) {
+                PurchaseOrderDeliveryDetailEntity detail = new PurchaseOrderDeliveryDetailEntity();
+                detail.setPurchaseOrderDetail(orderItem);
+                detail.setPurchaseOrderDetailComponent(component);
+                detail.setProductNameSnapshot(orderItem.getName());
+                detail.setComponentNameSnapshot(component.getComponentName());
+                detail.setQuantity(BigDecimal.ZERO);
+                detail.setSortOrder(sortOrder++);
+                delivery.addDetail(detail);
+            }
+        }
+        purchaseOrderDeliveryRepository.save(delivery);
+        purchaseOrderStatusService.refresh(purchaseOrder);
+        return mapToDto(purchaseOrder);
+    }
+
     @Transactional(rollbackFor = Exception.class, isolation = org.springframework.transaction.annotation.Isolation.READ_COMMITTED)
     public PurchaseOrderDto markDeliveryInTransit(
             String purchaseOrderNo,
@@ -1532,10 +1591,34 @@ public class PurchaseOrderService {
 
         List<PurchaseOrderDeliveryEntity> previousDeliveries = purchaseOrderDeliveryRepository
                 .findAllByPurchaseOrder_PurchaseOrderNo(purchaseOrder.getPurchaseOrderNo());
+        PurchaseOrderDeliveryEntity delivery;
+        if (request.getDeliveryId() != null) {
+            delivery = purchaseOrderDeliveryRepository.findAllByIdForUpdate(List.of(request.getDeliveryId()))
+                    .stream()
+                    .findFirst()
+                    .orElseThrow(() -> new InvalidRequestException("ไม่พบเที่ยวส่งที่เลือก"));
+            if (!Objects.equals(delivery.getPurchaseOrder().getPurchaseOrderNo(), purchaseOrder.getPurchaseOrderNo())) {
+                throw new InvalidRequestException("เที่ยวส่งที่เลือกไม่ใช่ของใบสั่งซื้อนี้");
+            }
+            if (delivery.getStatus() != PurchaseOrderDeliveryStatus.DRAFT) {
+                throw new InvalidRequestException("เลือกได้เฉพาะเที่ยวส่งที่มีสถานะฉบับร่างเท่านั้น");
+            }
+            delivery.getDetails().clear();
+            delivery.getScrapBoxes().clear();
+        } else {
+            delivery = new PurchaseOrderDeliveryEntity();
+            delivery.setPurchaseOrder(purchaseOrder);
+            delivery.setDeliveryNo(String.format(Locale.ROOT, "%s-D%03d", purchaseOrder.getPurchaseOrderNo(),
+                    purchaseOrderDeliveryRepository.countByPurchaseOrder_PurchaseOrderNo(purchaseOrder.getPurchaseOrderNo()) + 1));
+            delivery.setCreatedBy(userId);
+        }
         Map<String, BigDecimal> alreadyDelivered = new HashMap<>();
+        Long selectedDeliveryId = request.getDeliveryId();
         previousDeliveries.stream()
-                .filter(delivery -> delivery.getStatus() != PurchaseOrderDeliveryStatus.CANCELLED)
-                .flatMap(delivery -> delivery.getDetails().stream())
+                .filter(previous -> previous.getStatus() != PurchaseOrderDeliveryStatus.CANCELLED
+                        && previous.getStatus() != PurchaseOrderDeliveryStatus.DRAFT)
+                .filter(previous -> !Objects.equals(previous.getId(), selectedDeliveryId))
+                .flatMap(previous -> previous.getDetails().stream())
                 .forEach(detail -> alreadyDelivered.merge(
                         deliveryDetailKey(detail.getPurchaseOrderDetail().getId(),
                                 detail.getPurchaseOrderDetailComponent() == null ? null : detail.getPurchaseOrderDetailComponent().getId()),
@@ -1543,10 +1626,6 @@ public class PurchaseOrderService {
                         BigDecimal::add
                 ));
 
-        PurchaseOrderDeliveryEntity delivery = new PurchaseOrderDeliveryEntity();
-        delivery.setPurchaseOrder(purchaseOrder);
-        delivery.setDeliveryNo(String.format(Locale.ROOT, "%s-D%03d", purchaseOrder.getPurchaseOrderNo(),
-                purchaseOrderDeliveryRepository.countByPurchaseOrder_PurchaseOrderNo(purchaseOrder.getPurchaseOrderNo()) + 1));
         delivery.setShippedAt(request.getShippedDate().atStartOfDay(DateUtil.getTimeZone()));
         delivery.setExpectedWarehouseDate(request.getExpectedWarehouseDate());
         delivery.setReceivedAt(request.getReceivedDate() == null ? null
@@ -1563,7 +1642,6 @@ public class PurchaseOrderService {
                 ? PurchaseOrderDeliveryStatus.HANDED_OVER_TO_CARRIER
                 : PurchaseOrderDeliveryStatus.RECEIVED_AT_WAREHOUSE);
         delivery.setRemark(StringUtils.trimToNull(note));
-        delivery.setCreatedBy(userId);
         delivery.setUpdatedBy(userId);
 
         List<PurchaseOrderDeliveryScrapBoxEntity> scrapBoxes = buildDeliveryScrapBoxes(request, delivery);

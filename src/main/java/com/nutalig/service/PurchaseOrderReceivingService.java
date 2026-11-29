@@ -77,10 +77,16 @@ public class PurchaseOrderReceivingService {
     }
 
     @Transactional(readOnly = true)
-    public Pageable<GoodReceiptDto> searchReceipts(Integer page, Integer size) {
+    public Pageable<GoodReceiptDto> searchReceipts(Integer page, Integer size, String receiptNo,
+                                                   String purchaseOrderNo, GoodReceiptStatus status,
+                                                   java.time.LocalDate receivedDateStart,
+                                                   java.time.LocalDate receivedDateEnd) {
         int pageNumber = page == null || page < 1 ? 1 : page;
         int pageSize = size == null || size < 1 ? 10 : Math.min(size, 100);
-        var result = receiptRepository.findAll(PageRequest.of(
+        var result = receiptRepository.search(
+                blankToNull(receiptNo), blankToNull(purchaseOrderNo), status,
+                receivedDateStart, receivedDateEnd,
+                PageRequest.of(
                 pageNumber - 1,
                 pageSize,
                 Sort.by(Sort.Direction.DESC, "createdDate")
@@ -91,6 +97,10 @@ public class PurchaseOrderReceivingService {
                 .toList());
         response.setPagination(Pagination.build(result));
         return response;
+    }
+
+    private String blankToNull(String value) {
+        return value == null || value.isBlank() ? null : value.trim();
     }
 
     @Transactional(readOnly = true)

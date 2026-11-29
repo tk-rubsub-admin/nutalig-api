@@ -1,0 +1,80 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261130-001-add-transport-booking-and-quote
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: transport_quote
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              CREATE TABLE transport_quote (
+                  id BIGINT NOT NULL AUTO_INCREMENT,
+                  delivery_id BIGINT NOT NULL,
+                  provider VARCHAR(30) NOT NULL,
+                  provider_quote_id VARCHAR(100) DEFAULT NULL,
+                  status VARCHAR(30) NOT NULL,
+                  vehicle_type VARCHAR(100) DEFAULT NULL,
+                  pickup_address VARCHAR(2000) DEFAULT NULL,
+                  dropoff_address VARCHAR(2000) DEFAULT NULL,
+                  quoted_amount DECIMAL(18,2) DEFAULT NULL,
+                  currency VARCHAR(10) DEFAULT 'THB',
+                  estimated_pickup_at DATETIME(6) DEFAULT NULL,
+                  estimated_delivery_at DATETIME(6) DEFAULT NULL,
+                  expires_at DATETIME(6) DEFAULT NULL,
+                  request_payload LONGTEXT DEFAULT NULL,
+                  response_payload LONGTEXT DEFAULT NULL,
+                  created_by VARCHAR(100) DEFAULT NULL,
+                  created_date DATETIME(6) DEFAULT NULL,
+                  updated_date DATETIME(6) DEFAULT NULL,
+                  PRIMARY KEY (id),
+                  KEY idx_transport_quote_delivery (delivery_id),
+                  CONSTRAINT fk_transport_quote_delivery
+                    FOREIGN KEY (delivery_id) REFERENCES purchase_order_delivery (id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+              CREATE TABLE transport_booking (
+                  id BIGINT NOT NULL AUTO_INCREMENT,
+                  delivery_id BIGINT NOT NULL,
+                  quote_id BIGINT DEFAULT NULL,
+                  provider VARCHAR(30) NOT NULL,
+                  provider_order_id VARCHAR(150) DEFAULT NULL,
+                  provider_quote_id VARCHAR(100) DEFAULT NULL,
+                  status VARCHAR(30) NOT NULL,
+                  vehicle_type VARCHAR(100) DEFAULT NULL,
+                  pickup_address VARCHAR(2000) DEFAULT NULL,
+                  dropoff_address VARCHAR(2000) DEFAULT NULL,
+                  pickup_contact_name VARCHAR(255) DEFAULT NULL,
+                  pickup_contact_phone VARCHAR(100) DEFAULT NULL,
+                  dropoff_contact_name VARCHAR(255) DEFAULT NULL,
+                  dropoff_contact_phone VARCHAR(100) DEFAULT NULL,
+                  quoted_amount DECIMAL(18,2) DEFAULT NULL,
+                  final_amount DECIMAL(18,2) DEFAULT NULL,
+                  currency VARCHAR(10) DEFAULT 'THB',
+                  estimated_pickup_at DATETIME(6) DEFAULT NULL,
+                  estimated_delivery_at DATETIME(6) DEFAULT NULL,
+                  driver_name VARCHAR(255) DEFAULT NULL,
+                  driver_phone VARCHAR(100) DEFAULT NULL,
+                  vehicle_plate VARCHAR(100) DEFAULT NULL,
+                  tracking_url VARCHAR(1000) DEFAULT NULL,
+                  idempotency_key VARCHAR(100) NOT NULL,
+                  request_payload LONGTEXT DEFAULT NULL,
+                  response_payload LONGTEXT DEFAULT NULL,
+                  last_error_code VARCHAR(100) DEFAULT NULL,
+                  last_error_message VARCHAR(1000) DEFAULT NULL,
+                  created_by VARCHAR(100) DEFAULT NULL,
+                  updated_by VARCHAR(100) DEFAULT NULL,
+                  created_date DATETIME(6) DEFAULT NULL,
+                  updated_date DATETIME(6) DEFAULT NULL,
+                  PRIMARY KEY (id),
+                  UNIQUE KEY uk_transport_booking_idempotency_key (idempotency_key),
+                  KEY idx_transport_booking_delivery (delivery_id),
+                  KEY idx_transport_booking_quote (quote_id),
+                  CONSTRAINT fk_transport_booking_delivery
+                    FOREIGN KEY (delivery_id) REFERENCES purchase_order_delivery (id),
+                  CONSTRAINT fk_transport_booking_quote
+                    FOREIGN KEY (quote_id) REFERENCES transport_quote (id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

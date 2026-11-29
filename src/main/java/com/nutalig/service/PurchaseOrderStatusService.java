@@ -62,7 +62,8 @@ public class PurchaseOrderStatusService {
                 .findAllByPurchaseOrder_PurchaseOrderNo(purchaseOrder.getPurchaseOrderNo());
 
         for (PurchaseOrderDeliveryEntity delivery : deliveries) {
-            if (delivery.getStatus() == PurchaseOrderDeliveryStatus.CANCELLED) continue;
+            if (delivery.getStatus() == PurchaseOrderDeliveryStatus.CANCELLED
+                    || delivery.getStatus() == PurchaseOrderDeliveryStatus.DRAFT) continue;
             for (PurchaseOrderDeliveryDetailEntity detail : delivery.getDetails()) {
                 DeliveryKey key = new DeliveryKey(
                         detail.getPurchaseOrderDetail().getId(),

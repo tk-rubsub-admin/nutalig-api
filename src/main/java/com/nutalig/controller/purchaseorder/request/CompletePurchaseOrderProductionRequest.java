@@ -13,6 +13,7 @@ public class CompletePurchaseOrderProductionRequest {
 
     @Data
     public static class PurchaseOrderDelivery {
+        private Long deliveryId;
         private LocalDate shippedDate;
         private LocalDate expectedWarehouseDate;
         private LocalDate receivedDate;

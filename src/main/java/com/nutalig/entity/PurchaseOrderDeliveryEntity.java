@@ -116,6 +116,14 @@ public class PurchaseOrderDeliveryEntity extends AuditDateEntity {
     @OrderBy("createdDate desc, receiptNo desc")
     private List<GoodReceiptEntity> receipts = new ArrayList<>();
 
+    @OneToMany(mappedBy = "delivery", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdDate desc, id desc")
+    private List<TransportQuoteEntity> transportQuotes = new ArrayList<>();
+
+    @OneToMany(mappedBy = "delivery", cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderBy("createdDate desc, id desc")
+    private List<TransportBookingEntity> transportBookings = new ArrayList<>();
+
     public void addScrapBox(PurchaseOrderDeliveryScrapBoxEntity box) {
         scrapBoxes.add(box);
         box.setPurchaseOrderDelivery(this);

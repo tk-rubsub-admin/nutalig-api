@@ -35,10 +35,12 @@ public class PurchaseOrderDeliveryDetailReceivingService {
             MarkPurchaseOrderDeliveryDetailReceivedRequest request,
             String userId
     ) throws DataNotFoundException, InvalidRequestException, ConflictException {
-        if (request == null || StringUtils.isBlank(request.getToken())) {
-            throw new InvalidRequestException("token is required.");
+        if (request == null) {
+            throw new InvalidRequestException("request is required.");
         }
-        CartonLabelScanDto scan = cartonLabelService.scan(request.getToken());
+        CartonLabelScanDto scan = StringUtils.isBlank(request.getToken())
+                ? cartonLabelService.scanDeliveryDetail(purchaseOrderNo, deliveryId, deliveryDetailId)
+                : cartonLabelService.scan(request.getToken());
         if (!Objects.equals(scan.getPurchaseOrderNo(), purchaseOrderNo)
                 || !Objects.equals(scan.getDeliveryId(), deliveryId)
                 || !Objects.equals(scan.getDeliveryDetailId(), deliveryDetailId)) {

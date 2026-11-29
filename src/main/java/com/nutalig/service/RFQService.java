@@ -2907,11 +2907,32 @@ public class RFQService {
         }
 
         try {
-            return objectMapper.readValue(entity.getSnapshotJson(), RfqDetailHistorySnapshotDto.class);
+            RfqDetailHistorySnapshotDto snapshot = objectMapper.readValue(
+                    entity.getSnapshotJson(), RfqDetailHistorySnapshotDto.class);
+            normalizeHistoryTierFreight(snapshot);
+            return snapshot;
         } catch (Exception exception) {
             log.warn("Cannot parse rfq detail history snapshot for rfq {} history {}", entity.getRfqId(), entity.getId(), exception);
             return null;
         }
+    }
+
+    private void normalizeHistoryTierFreight(RfqDetailHistorySnapshotDto snapshot) {
+        if (snapshot == null || snapshot.getTiers() == null) {
+            return;
+        }
+        snapshot.getTiers().forEach(tier -> {
+            if (tier == null || StringUtils.isBlank(tier.getShippingMethod())) {
+                return;
+            }
+            if ("LAND".equalsIgnoreCase(tier.getShippingMethod())) {
+                tier.setLandFreightCost(tier.getShippingCost());
+                tier.setLandTotalPrice(tier.getTotalPrice());
+            } else if (tier.getShippingMethod().toUpperCase(Locale.ROOT).startsWith("SEA")) {
+                tier.setSeaFreightCost(tier.getShippingCost());
+                tier.setSeaTotalPrice(tier.getTotalPrice());
+            }
+        });
     }
 
     private java.util.Map<String, Object> buildActivityDetail(RfqHeaderEntity entity) {
@@ -3767,9 +3788,11 @@ public class RFQService {
         snapshot.put("productPrice", tier.getProductPrice());
         snapshot.put("commission", tier.getCommission());
         snapshot.put("currency", tier.getCurrency() == null ? null : tier.getCurrency().name());
-        snapshot.put("shippingMethod", resolveTierShippingMethod(tier.getShippingMethod(), tier.getContainerSize(), tier.getIsFcl(), tier.getIsShareFCL()));
+        String shippingMethod = resolveTierShippingMethod(tier.getShippingMethod(), tier.getContainerSize(), tier.getIsFcl(), tier.getIsShareFCL());
+        snapshot.put("shippingMethod", shippingMethod);
         snapshot.put("containerSize", tier.getContainerSize());
         snapshot.put("shippingCost", tier.getShippingCost());
+        putFreightSnapshot(snapshot, shippingMethod, tier.getShippingCost());
         snapshot.put("isFcl", tier.getIsFcl());
         snapshot.put("isShareFCL", tier.getIsShareFCL());
         snapshot.put("totalPrice", tier.getTotalPrice());
@@ -3787,13 +3810,26 @@ public class RFQService {
         snapshot.put("sellPrice", tierSplit.getSellPrice());
         snapshot.put("commission", tierSplit.getCommission());
         snapshot.put("currency", tierSplit.getCurrency() == null ? null : tierSplit.getCurrency().name());
-        snapshot.put("shippingMethod", resolveTierShippingMethod(tierSplit.getShippingMethod(), tierSplit.getContainerSize(), tierSplit.getIsFcl(), tierSplit.getIsShareFCL()));
+        String shippingMethod = resolveTierShippingMethod(tierSplit.getShippingMethod(), tierSplit.getContainerSize(), tierSplit.getIsFcl(), tierSplit.getIsShareFCL());
+        snapshot.put("shippingMethod", shippingMethod);
         snapshot.put("containerSize", tierSplit.getContainerSize());
         snapshot.put("shippingCost", tierSplit.getShippingCost());
+        putFreightSnapshot(snapshot, shippingMethod, tierSplit.getShippingCost());
         snapshot.put("totalPrice", tierSplit.getTotalPrice());
         snapshot.put("isFcl", tierSplit.getIsFcl());
         snapshot.put("isShareFCL", tierSplit.getIsShareFCL());
         return snapshot;
+    }
+
+    private void putFreightSnapshot(Map<String, Object> snapshot, String shippingMethod, BigDecimal shippingCost) {
+        BigDecimal cost = Optional.ofNullable(shippingCost).orElse(BigDecimal.ZERO);
+        if (isSeaShippingMethod(shippingMethod)) {
+            snapshot.put("landFreightCost", BigDecimal.ZERO);
+            snapshot.put("seaFreightCost", cost);
+        } else {
+            snapshot.put("landFreightCost", cost);
+            snapshot.put("seaFreightCost", BigDecimal.ZERO);
+        }
     }
 
     private void archiveDetail(RfqDetailEntity detail, String archivedBy, ZonedDateTime archivedAt) {

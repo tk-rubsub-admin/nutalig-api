@@ -179,6 +179,13 @@ public class CartonLabelService {
         }
     }
 
+    @Transactional(readOnly = true)
+    public CartonLabelScanDto scanDeliveryDetail(
+            String purchaseOrderNo, Long deliveryId, Long deliveryDetailId
+    ) throws InvalidRequestException, DataNotFoundException {
+        return resolveDeliveryReference(purchaseOrderNo, deliveryId, deliveryDetailId, null);
+    }
+
     private CartonLabelScanDto resolveReference(
             String purchaseOrderNo, Long detailId, Long packageId, Long componentId
     ) throws DataNotFoundException, InvalidRequestException {

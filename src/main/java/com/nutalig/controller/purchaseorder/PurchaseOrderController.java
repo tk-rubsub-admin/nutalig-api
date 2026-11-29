@@ -133,6 +133,15 @@ public class PurchaseOrderController {
         return new GeneralResponse<>(SUCCESS, purchaseOrderService.completeProduction(id, request, userId));
     }
 
+    @PostMapping("/{id}/deliveries/draft")
+    @PreAuthorize("hasAuthority('PERM_PURCHASE_ORDER_START_RUN')")
+    public GeneralResponse<PurchaseOrderDto> reserveDelivery(
+            @PathVariable("id") String id,
+            @RequestHeader("userId") String userId
+    ) throws DataNotFoundException, InvalidRequestException {
+        return new GeneralResponse<>(SUCCESS, purchaseOrderService.reserveDelivery(id, userId));
+    }
+
     @PatchMapping("/{id}/deliveries/{deliveryId}/in-transit")
     @PreAuthorize("hasAuthority('PERM_PURCHASE_ORDER_START_RUN')")
     public GeneralResponse<PurchaseOrderDto> markDeliveryInTransit(

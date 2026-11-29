@@ -110,6 +110,7 @@ public class PurchaseOrderPaymentService {
         );
         validateCommittedLimit(purchaseOrder, schedule, request.getAmount(), null, instruction);
         BigDecimal exchangeRate = resolvePaymentExchangeRate(purchaseOrder, request.getExchangeRate());
+        validateAmountThbMatchesExchangeRate(request.getAmount(), request.getAmountThb(), exchangeRate);
 
         UserEntity user = getUser(userId);
         ZonedDateTime now = ZonedDateTime.now(DateUtil.getTimeZone());
@@ -257,6 +258,7 @@ public class PurchaseOrderPaymentService {
         );
         validateCommittedLimit(purchaseOrder, schedule, request.getAmount(), paymentId, instruction);
         BigDecimal exchangeRate = resolvePaymentExchangeRate(purchaseOrder, request.getExchangeRate());
+        validateAmountThbMatchesExchangeRate(request.getAmount(), request.getAmountThb(), exchangeRate);
 
         Map<String, Object> before = paymentSnapshot(payment);
         UserEntity user = getUser(userId);
@@ -547,6 +549,25 @@ public class PurchaseOrderPaymentService {
         }
 
         return BigDecimal.ONE;
+    }
+
+    private void validateAmountThbMatchesExchangeRate(
+            BigDecimal amount,
+            BigDecimal amountThb,
+            BigDecimal exchangeRate
+    ) throws InvalidRequestException {
+        if (amount == null || amountThb == null || exchangeRate == null) {
+            throw new InvalidRequestException("amount, amountThb and exchangeRate are required");
+        }
+        BigDecimal expectedAmountThb = amount.multiply(exchangeRate)
+                .setScale(2, RoundingMode.HALF_UP);
+        BigDecimal actualAmountThb = amountThb.setScale(2, RoundingMode.HALF_UP);
+        if (expectedAmountThb.compareTo(actualAmountThb) != 0) {
+            throw new InvalidRequestException(
+                    "amountThb must equal amount multiplied by exchangeRate (expected "
+                            + expectedAmountThb.toPlainString() + " THB)"
+            );
+        }
     }
 
     private void validateCommittedLimit(

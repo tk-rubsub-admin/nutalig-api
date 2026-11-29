@@ -52,4 +52,15 @@ public class CartonLabelController {
             throws DataNotFoundException, InvalidRequestException {
         return new GeneralResponse<>(SUCCESS, cartonLabelService.scan(token));
     }
+
+    @GetMapping("/{purchaseOrderNo}/deliveries/{deliveryId}/details/{deliveryDetailId}/warehouse-receive-context")
+    @PreAuthorize("hasAnyAuthority('PERM_PURCHASE_ORDER_VIEW', 'PERM_PURCHASE_ORDER_RECEIVE_VIEW')")
+    public GeneralResponse<CartonLabelScanDto> scanDeliveryDetail(
+            @PathVariable String purchaseOrderNo,
+            @PathVariable Long deliveryId,
+            @PathVariable Long deliveryDetailId
+    ) throws DataNotFoundException, InvalidRequestException {
+        return new GeneralResponse<>(SUCCESS,
+                cartonLabelService.scanDeliveryDetail(purchaseOrderNo, deliveryId, deliveryDetailId));
+    }
 }
