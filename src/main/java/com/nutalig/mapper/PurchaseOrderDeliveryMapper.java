@@ -84,7 +84,7 @@ public final class PurchaseOrderDeliveryMapper {
                     receiptDto.setDeliveryNo(delivery.getDeliveryNo());
                     receiptDto.setWarehouseId(receipt.getWarehouseId());
                     receiptDto.setReceivedDate(receipt.getReceivedDate());
-                    receiptDto.setReceivedBy(receipt.getReceivedBy() == null ? null : receipt.getReceivedBy().getId());
+                    receiptDto.setReceivedBy(toUserDto(receipt.getReceivedBy()));
                     receiptDto.setStatus(receipt.getStatus());
                     receiptDto.setRemark(receipt.getRemark());
                     receiptDto.setCreatedDate(receipt.getCreatedDate());
@@ -136,6 +136,28 @@ public final class PurchaseOrderDeliveryMapper {
             return detailDto;
         }).toList());
         return deliveryDto;
+    }
+
+    private static UserDto toUserDto(UserEntity user) {
+        if (user == null) return null;
+        UserDto dto = new UserDto();
+        dto.setId(user.getId());
+        dto.setUsername(user.getUsername());
+        dto.setDisplayName(EmployeeDisplayNameUtil.format(user.getEmployeeEntity()));
+        if (StringUtils.isBlank(dto.getDisplayName())) dto.setDisplayName(user.getDisplayName());
+        dto.setStatus(user.getStatus() == null ? null : user.getStatus().name());
+        dto.setCreatedDate(user.getCreatedDate());
+        dto.setLineUserId(user.getLineUserId());
+        dto.setPictureUrl(user.getPictureUrl());
+        dto.setEmployeeId(user.getEmployeeEntity() == null ? null : user.getEmployeeEntity().getEmployeeId());
+        if (user.getUserRoleEntity() != null) {
+            UserRoleDto role = new UserRoleDto();
+            role.setRoleCode(user.getUserRoleEntity().getRoleCode());
+            role.setRoleNameTh(user.getUserRoleEntity().getRoleNameTh());
+            role.setRoleNameEn(user.getUserRoleEntity().getRoleNameEn());
+            dto.setRole(role);
+        }
+        return dto;
     }
 
     public static PurchaseOrderDeliverySearchDto toSearchDto(PurchaseOrderDeliveryEntity delivery) {

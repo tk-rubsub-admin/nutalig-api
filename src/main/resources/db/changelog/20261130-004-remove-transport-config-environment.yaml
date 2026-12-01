@@ -1,0 +1,21 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261130-004-remove-transport-config-environment
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: transport_provider_configuration
+        - columnExists:
+            tableName: transport_provider_configuration
+            columnName: environment
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              ALTER TABLE transport_provider_configuration
+                  DROP INDEX uk_transport_provider_configuration_scope;
+              ALTER TABLE transport_provider_configuration
+                  DROP COLUMN environment;
+              ALTER TABLE transport_provider_configuration
+                  ADD UNIQUE KEY uk_transport_provider_configuration_scope (provider, account_code);

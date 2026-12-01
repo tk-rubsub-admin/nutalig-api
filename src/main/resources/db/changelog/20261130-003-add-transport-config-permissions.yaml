@@ -1,0 +1,16 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261130-003-add-transport-config-permissions
+      author: codex
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              INSERT INTO permission (code, name_th, name_en, `group`, created_at) VALUES
+                ('PERM_TRANSPORT_CONFIG_VIEW', 'ดูการตั้งค่าผู้ให้บริการขนส่ง', 'View transport provider configuration', 'system', NOW(6)),
+                ('PERM_TRANSPORT_CONFIG_CREATE', 'สร้างการตั้งค่าผู้ให้บริการขนส่ง', 'Create transport provider configuration', 'system', NOW(6)),
+                ('PERM_TRANSPORT_CONFIG_EDIT', 'แก้ไขการตั้งค่าผู้ให้บริการขนส่ง', 'Edit transport provider configuration', 'system', NOW(6))
+              ON DUPLICATE KEY UPDATE name_th = VALUES(name_th), name_en = VALUES(name_en), `group` = VALUES(`group`);
+              INSERT IGNORE INTO role_permission (role_code, permission_code) VALUES
+                ('SUPER_ADMIN', 'PERM_TRANSPORT_CONFIG_VIEW'), ('SUPER_ADMIN', 'PERM_TRANSPORT_CONFIG_CREATE'), ('SUPER_ADMIN', 'PERM_TRANSPORT_CONFIG_EDIT'),
+                ('ADMIN', 'PERM_TRANSPORT_CONFIG_VIEW'), ('ADMIN', 'PERM_TRANSPORT_CONFIG_CREATE'), ('ADMIN', 'PERM_TRANSPORT_CONFIG_EDIT');

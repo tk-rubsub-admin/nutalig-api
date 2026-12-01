@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261130-005-rename-transport-configuration-table
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: transport_provider_configuration
+        - not:
+            - tableExists:
+                tableName: transport_configuration
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              RENAME TABLE transport_provider_configuration TO transport_configuration;
+              ALTER TABLE transport_configuration
+                  DROP INDEX uk_transport_provider_configuration_scope;
+              ALTER TABLE transport_configuration
+                  ADD UNIQUE KEY uk_transport_configuration_scope (provider, account_code);

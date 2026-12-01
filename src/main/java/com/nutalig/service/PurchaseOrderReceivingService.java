@@ -23,6 +23,7 @@ import com.nutalig.repository.PurchaseOrderDeliveryRepository;
 import com.nutalig.repository.GoodReceiptRepository;
 import com.nutalig.repository.UserRepository;
 import com.nutalig.repository.PurchaseOrderRepository;
+import com.nutalig.mapper.UserMapper;
 import com.nutalig.utils.DateUtil;
 import lombok.RequiredArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
@@ -47,6 +48,7 @@ public class PurchaseOrderReceivingService {
     private final PurchaseOrderDeliveryRepository deliveryRepository;
     private final GoodReceiptRepository receiptRepository;
     private final UserRepository userRepository;
+    private final UserMapper userMapper;
     private final GeneratedIdSequenceService generatedIdSequenceService;
     private final PurchaseOrderStatusService purchaseOrderStatusService;
     private final ActivityHistoryService activityHistoryService;
@@ -116,6 +118,12 @@ public class PurchaseOrderReceivingService {
     ) throws DataNotFoundException, InvalidRequestException {
         PurchaseOrderEntity purchaseOrder = purchaseOrderRepository.findById(purchaseOrderNo)
                 .orElseThrow(() -> new DataNotFoundException("Purchase order " + purchaseOrderNo + " not found."));
+        LocalDate scheduledDeliveryDate = purchaseOrder.getSalesOrder() == null
+                ? null
+                : purchaseOrder.getSalesOrder().getDeliveryDate();
+        if (scheduledDeliveryDate == null) {
+            throw new InvalidRequestException("Sales order deliveryDate is required to create good receipt.");
+        }
         PurchaseOrderDeliveryEntity delivery = findDeliveryForUpdate(purchaseOrderNo, deliveryId);
         if (delivery.getStatus() != PurchaseOrderDeliveryStatus.IN_TRANSIT
                 && delivery.getStatus() != PurchaseOrderDeliveryStatus.PARTIALLY_RECEIVED
@@ -143,6 +151,7 @@ public class PurchaseOrderReceivingService {
         receipt.setDelivery(delivery);
         receipt.setWarehouseId(request.getWarehouseId());
         receipt.setReceivedDate(Optional.ofNullable(request.getReceivedDate()).orElse(LocalDate.now(DateUtil.getTimeZone())));
+        receipt.setScheduledDeliveryDate(scheduledDeliveryDate);
         receipt.setReceivedBy(user);
         receipt.setStatus(GoodReceiptStatus.CONFIRMED);
         receipt.setRemark(StringUtils.trimToNull(request.getRemark()));
@@ -344,6 +353,9 @@ public class PurchaseOrderReceivingService {
                 : delivery.getPurchaseOrder().getSupplier().getSupplierName());
         dto.setShippingMethod(delivery.getShippingMethod());
         dto.setTrackingNumber(delivery.getTrackingNumber());
+        dto.setScheduledDeliveryDate(delivery.getPurchaseOrder().getSalesOrder() == null
+                ? null
+                : delivery.getPurchaseOrder().getSalesOrder().getDeliveryDate());
         if (delivery.getSupplierShippingRoute() != null
                 && delivery.getSupplierShippingRoute().getShippingRoute() != null) {
             var route = delivery.getSupplierShippingRoute().getShippingRoute();
@@ -360,7 +372,7 @@ public class PurchaseOrderReceivingService {
         dto.setReceiptNo(receipt.getReceiptNo());
         dto.setWarehouseId(receipt.getWarehouseId());
         dto.setReceivedDate(receipt.getReceivedDate());
-        dto.setReceivedBy(receipt.getReceivedBy() == null ? null : receipt.getReceivedBy().getId());
+        dto.setReceivedBy(receipt.getReceivedBy() == null ? null : userMapper.toDto(receipt.getReceivedBy()));
         dto.setStatus(receipt.getStatus());
         dto.setRemark(receipt.getRemark());
         dto.setCreatedDate(receipt.getCreatedDate());

@@ -1,5 +1,13 @@
 databaseChangeLog:
   - include:
+      file: db/changelog/20261130-003-add-transport-config-permissions.yaml
+  - include:
+      file: db/changelog/20261130-002-add-transport-provider-config.yaml
+  - include:
+      file: db/changelog/20261130-004-remove-transport-config-environment.yaml
+  - include:
+      file: db/changelog/20261130-005-rename-transport-configuration-table.yaml
+  - include:
       file: db/changelog/20261130-001-add-transport-booking-and-quote.yaml
   - include:
       file: db/changelog/20261127-002-restore-good-receipt-warehouse-location.yaml

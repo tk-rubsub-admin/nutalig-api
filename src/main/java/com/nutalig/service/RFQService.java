@@ -2227,9 +2227,9 @@ public class RFQService {
     public String getCustomerQuoted(String rfqId, String userId) throws DataNotFoundException, InvalidRequestException {
         RfqHeaderEntity rfq = getEntityById(rfqId);
 
-        if (!List.of(RfqStatus.QUOTED, RfqStatus.QUOTATION_ISSUED, RfqStatus.CONFIRMED_PRICE).contains(rfq.getStatus())) {
-            throw new InvalidRequestException("Cannot get customer quoted for rfq isn't QUOTED.");
-        }
+//        if (!List.of(RfqStatus.QUOTED, RfqStatus.QUOTATION_ISSUED, RfqStatus.CONFIRMED_PRICE).contains(rfq.getStatus())) {
+//            throw new InvalidRequestException("Cannot get customer quoted for rfq isn't QUOTED.");
+//        }
         return buildThaiCustomerQuoteMessage(rfq);
     }
 

@@ -20,7 +20,7 @@ public class GoodReceiptController {
 
     @GetMapping("/{receiptNo}")
     @PreAuthorize("hasAuthority('PERM_PURCHASE_ORDER_RECEIVE_VIEW')")
-    public GeneralResponse<GoodReceiptDto> get(@PathVariable String receiptNo)
+    public GeneralResponse<GoodReceiptDto> getGoodReceipt(@PathVariable String receiptNo)
             throws DataNotFoundException {
         return new GeneralResponse<>(SUCCESS, purchaseOrderReceivingService.getReceipt(receiptNo));
     }

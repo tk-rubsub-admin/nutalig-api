@@ -33,6 +33,9 @@ public class GoodReceiptEntity extends AuditDateEntity {
     @Column(name = "received_date", nullable = false)
     private LocalDate receivedDate;
 
+    @Column(name = "scheduled_delivery_date", nullable = false)
+    private LocalDate scheduledDeliveryDate;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "received_by", referencedColumnName = "id", nullable = false)
     private UserEntity receivedBy;

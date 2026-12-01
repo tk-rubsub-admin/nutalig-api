@@ -22,8 +22,9 @@ public class GoodReceiptDto {
     private String originLocationName;
     private String destinationLocationName;
     private Long warehouseId;
+    private LocalDate scheduledDeliveryDate;
     private LocalDate receivedDate;
-    private String receivedBy;
+    private UserDto receivedBy;
     private GoodReceiptStatus status;
     private String remark;
     private ZonedDateTime createdDate;
