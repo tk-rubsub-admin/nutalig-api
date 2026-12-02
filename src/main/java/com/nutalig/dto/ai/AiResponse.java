@@ -10,4 +10,8 @@ public class AiResponse {
     private String content;
     private Integer inputTokens;
     private Integer outputTokens;
+    private Integer totalTokens;
+    private Integer cachedInputTokens;
+    private String model;
+    private String openaiRequestId;
 }

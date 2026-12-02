@@ -16,6 +16,7 @@ public class DashboardDataDto {
     private List<DashboardTrendChartDto> trendCharts;
     private DashboardTrendChartDto purchaseOrderCountChart;
     private DashboardTrendChartDto acceptWorkDurationChart;
+    private DashboardTrendChartDto quoteDurationChart;
     private DashboardTrendChartDto supplierQuoteDurationChart;
     private DashboardTrendChartDto procurementKpiChart;
     private DashboardDistributionChartDto salesCountChart;

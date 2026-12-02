@@ -149,6 +149,7 @@ public class DashboardService {
         dashboard.setTrendCharts(buildTrendCharts(rfqs, startDate, endDate, roleCode));
         dashboard.setPurchaseOrderCountChart(buildPurchaseOrderCountChart(purchaseOrders, startDate, endDate));
         dashboard.setAcceptWorkDurationChart(buildAcceptWorkDurationChart(rfqs, roleCode, months));
+        dashboard.setQuoteDurationChart(buildQuoteDurationChart(rfqs, months));
         dashboard.setSupplierQuoteDurationChart(buildSupplierQuoteDurationChart(rfqs, roleCode, months));
         dashboard.setProcurementKpiChart(buildProcurementKpiChart(rfqs, months));
         dashboard.setSalesCountChart(buildSalesCountChart(rfqs, roleCode, months));
@@ -478,6 +479,59 @@ public class DashboardService {
                 "dashboard.rfq.charts.supplierQuoteDuration.buckets.lte3d",
                 "dashboard.rfq.charts.supplierQuoteDuration.buckets.gt3d",
                 "dashboard.rfq.charts.supplierQuoteDuration.buckets.remaining"
+        ));
+        chart.setSeries(monthlyCounts.entrySet().stream()
+                .map(entry -> monthSeries(entry.getKey(), Arrays.stream(entry.getValue())
+                        .mapToDouble(value -> value).boxed().toList()))
+                .toList());
+        chart.setVisibleTo(ALL_RFQ_VISIBLE_TO);
+        return chart;
+    }
+
+    private DashboardTrendChartDto buildQuoteDurationChart(List<RfqHeaderEntity> rfqs, List<LocalDate> months) {
+        List<RfqHeaderEntity> eligibleRfqs = rfqs.stream()
+                .filter(rfq -> rfq.getRequestedDate() != null)
+                .toList();
+        if (eligibleRfqs.isEmpty()) {
+            return null;
+        }
+
+        Set<String> rfqIds = eligibleRfqs.stream()
+                .map(RfqHeaderEntity::getId)
+                .collect(Collectors.toCollection(LinkedHashSet::new));
+        Map<String, ZonedDateTime> newTimelineByRfqId = buildTimelineMap(rfqIds, RfqStatus.NEW);
+        Map<String, ZonedDateTime> quotedTimelineByRfqId = buildTimelineMap(rfqIds, RfqStatus.QUOTED);
+
+        Map<LocalDate, long[]> monthlyCounts = new LinkedHashMap<>();
+        months.forEach(month -> monthlyCounts.put(month, new long[8]));
+        for (RfqHeaderEntity rfq : eligibleRfqs) {
+            long[] bucketCounts = monthlyCounts.get(rfqMonth(rfq));
+            ZonedDateTime newAt = newTimelineByRfqId.get(rfq.getId());
+            ZonedDateTime quotedAt = quotedTimelineByRfqId.get(rfq.getId());
+            Long durationMinutes = newAt == null || quotedAt == null
+                    ? null
+                    : businessDurationService.calculateBusinessDurationMinutes(newAt, quotedAt);
+            if (durationMinutes == null) {
+                bucketCounts[7]++;
+            } else {
+                bucketCounts[getAcceptWorkDurationBucketIndex(durationMinutes)]++;
+            }
+        }
+
+        DashboardTrendChartDto chart = new DashboardTrendChartDto();
+        chart.setId("rfq-quote-duration");
+        chart.setTitle("dashboard.rfq.charts.quoteDuration.title");
+        chart.setSubtitle("dashboard.rfq.charts.quoteDuration.subtitle");
+        chart.setUnit("COUNT");
+        chart.setLabels(List.of(
+                "dashboard.rfq.charts.quoteDuration.buckets.lt1h",
+                "dashboard.rfq.charts.quoteDuration.buckets.lte3h",
+                "dashboard.rfq.charts.quoteDuration.buckets.lte6h",
+                "dashboard.rfq.charts.quoteDuration.buckets.lte1d",
+                "dashboard.rfq.charts.quoteDuration.buckets.lte2d",
+                "dashboard.rfq.charts.quoteDuration.buckets.lte3d",
+                "dashboard.rfq.charts.quoteDuration.buckets.gt3d",
+                "dashboard.rfq.charts.quoteDuration.buckets.remaining"
         ));
         chart.setSeries(monthlyCounts.entrySet().stream()
                 .map(entry -> monthSeries(entry.getKey(), Arrays.stream(entry.getValue())

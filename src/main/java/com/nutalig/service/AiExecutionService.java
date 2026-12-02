@@ -38,7 +38,13 @@ public class AiExecutionService {
 
         long start = System.currentTimeMillis();
 
-        AiResponse response = openAiClient.call(request);
+        AiResponse response;
+        try {
+            response = openAiClient.call(request);
+        } catch (RuntimeException exception) {
+            loggingService.logFailure(promptCode, exception, System.currentTimeMillis() - start);
+            throw exception;
+        }
 
         long duration = System.currentTimeMillis() - start;
 

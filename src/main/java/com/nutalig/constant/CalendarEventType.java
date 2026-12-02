@@ -7,5 +7,7 @@ public enum CalendarEventType {
     INTERNAL,
     AIR_SHIPPING,
     SEA_SHIPPING,
-    LAND_SHIPPING
+    LAND_SHIPPING,
+    PO_PRODUCTION_DUE,
+    PO_WAREHOUSE_ARRIVAL
 }

@@ -18,6 +18,8 @@ public final class CalendarEventStyleRegistry {
         COLOR_BY_TYPE.put(CalendarEventType.AIR_SHIPPING, "#0ea5e9");
         COLOR_BY_TYPE.put(CalendarEventType.SEA_SHIPPING, "#0891b2");
         COLOR_BY_TYPE.put(CalendarEventType.LAND_SHIPPING, "#16a34a");
+        COLOR_BY_TYPE.put(CalendarEventType.PO_PRODUCTION_DUE, "#f59e0b");
+        COLOR_BY_TYPE.put(CalendarEventType.PO_WAREHOUSE_ARRIVAL, "#2563eb");
     }
 
     private CalendarEventStyleRegistry() {

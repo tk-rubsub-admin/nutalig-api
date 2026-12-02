@@ -93,6 +93,7 @@ public class PurchaseOrderService {
     private final PurchaseOrderPaymentScheduleService purchaseOrderPaymentScheduleService;
     private final RfqSupplierQuoteTierRepository rfqSupplierQuoteTierRepository;
     private final PurchaseOrderMilestoneService purchaseOrderMilestoneService;
+    private final CalendarEventService calendarEventService;
     private final PurchaseOrderStatusService purchaseOrderStatusService;
     private final ProcurementNotificationService procurementNotificationService;
     private final SalesOrderItemShippingService salesOrderItemShippingService;
@@ -789,6 +790,7 @@ public class PurchaseOrderService {
         entity.setUpdatedDate(now(DateUtil.getTimeZone()));
         purchaseOrderRepository.saveAndFlush(entity);
         purchaseOrderMilestoneService.markJobStarted(entity, userId);
+        calendarEventService.upsertPurchaseOrderProductionEvent(entity, expectedEnd, userId);
 
         Map<String, Object> detail = new LinkedHashMap<>();
         detail.put("purchaseOrderNo", purchaseOrderNo);
@@ -879,6 +881,8 @@ public class PurchaseOrderService {
 
         purchaseOrderRepository.save(entity);
         purchaseOrderMilestoneService.cancelRemaining(entity, userId);
+        calendarEventService.deactivatePurchaseOrderEvent(entity, CalendarEventType.PO_PRODUCTION_DUE, userId);
+        calendarEventService.deactivatePurchaseOrderEvent(entity, CalendarEventType.PO_WAREHOUSE_ARRIVAL, userId);
 
         recordPurchaseOrderStatusChangeActivity(
                 entity,
@@ -923,6 +927,8 @@ public class PurchaseOrderService {
         entity.setUpdatedDate(now(DateUtil.getTimeZone()));
 
         purchaseOrderRepository.save(entity);
+        calendarEventService.deactivatePurchaseOrderEvent(entity, CalendarEventType.PO_PRODUCTION_DUE, userId);
+        calendarEventService.deactivatePurchaseOrderEvent(entity, CalendarEventType.PO_WAREHOUSE_ARRIVAL, userId);
 
         recordPurchaseOrderStatusChangeActivity(
                 entity,
@@ -1346,6 +1352,7 @@ public class PurchaseOrderService {
         purchaseOrderDeliveryRepository.save(delivery);
         purchaseOrderMilestoneService.notifySalesDeliveryInTransitSafely(purchaseOrder, delivery);
         purchaseOrderStatusService.refresh(purchaseOrder);
+        calendarEventService.syncPurchaseOrderWarehouseEvent(purchaseOrder, userId);
         return mapToDto(purchaseOrder);
     }
 

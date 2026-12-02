@@ -3,5 +3,6 @@ package com.nutalig.constant;
 public enum InvoicePaymentStatus {
     PENDING,
     APPROVE,
-    REJECT
+    REJECT,
+    VOID
 }

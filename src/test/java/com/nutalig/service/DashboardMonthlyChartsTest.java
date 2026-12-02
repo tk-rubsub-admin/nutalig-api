@@ -54,6 +54,8 @@ class DashboardMonthlyChartsTest {
         role.setRoleCode("ADMIN");
         user.setRole(role);
         SecurityContextHolder.getContext().setAuthentication(new TestingAuthenticationToken(user, null));
+        lenient().when(timelineRepository.findAllByIdRfqIdInAndIdStatusOrderByStatusDatetimeAsc(
+                anyCollection(), any(RfqStatus.class))).thenReturn(List.of());
     }
 
     @AfterEach

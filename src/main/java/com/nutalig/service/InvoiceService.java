@@ -444,6 +444,15 @@ public class InvoiceService {
             invoice.setPaidTotal(BigDecimal.ZERO);
             invoice.setOutstandingTotal(defaultIfNull(invoice.getGrandTotal()));
         }
+        if (nextStatus == InvoiceStatus.VOID) {
+            invoice.getPayments().stream()
+                    .filter(payment -> payment.getStatus() != InvoicePaymentStatus.VOID)
+                    .forEach(payment -> {
+                        payment.setStatus(InvoicePaymentStatus.VOID);
+                        payment.setUpdatedBy(user);
+                        payment.setUpdatedDate(now);
+                    });
+        }
         invoice.setStatus(nextStatus);
         invoice.setStatusReason(request.getReason().trim());
         invoice.setStatusChangedBy(userId);

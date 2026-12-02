@@ -1,0 +1,66 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261202-001-create-openai-request-log
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: openai_request_log
+      changes:
+        - createTable:
+            tableName: openai_request_log
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column: { name: prompt_code, type: VARCHAR(255) }
+              - column: { name: input_tokens, type: INT }
+              - column: { name: output_tokens, type: INT }
+              - column: { name: cost_estimate, type: 'DECIMAL(19,8)' }
+              - column: { name: response_time_ms, type: BIGINT }
+              - column: { name: created_at, type: 'DATETIME(6)' }
+              - column: { name: provider, type: VARCHAR(64) }
+              - column: { name: endpoint, type: VARCHAR(255) }
+              - column: { name: project_id, type: VARCHAR(255) }
+              - column: { name: feature_code, type: VARCHAR(255) }
+              - column: { name: model, type: VARCHAR(255) }
+              - column: { name: openai_request_id, type: VARCHAR(255) }
+              - column: { name: user_id, type: VARCHAR(255) }
+              - column: { name: status, type: VARCHAR(64) }
+              - column: { name: http_status, type: INT }
+              - column: { name: total_tokens, type: INT }
+              - column: { name: cached_input_tokens, type: INT }
+              - column: { name: error_type, type: VARCHAR(255) }
+              - column: { name: error_code, type: VARCHAR(255) }
+              - column: { name: error_message, type: TEXT }
+              - column: { name: requested_at, type: 'DATETIME(6)' }
+              - column: { name: completed_at, type: 'DATETIME(6)' }
+        - createIndex:
+            tableName: openai_request_log
+            indexName: idx_openai_request_log_project_date
+            columns:
+              - column: { name: project_id }
+              - column: { name: created_at }
+        - createIndex:
+            tableName: openai_request_log
+            indexName: idx_openai_request_log_model_date
+            columns:
+              - column: { name: model }
+              - column: { name: created_at }
+        - createIndex:
+            tableName: openai_request_log
+            indexName: idx_openai_request_log_prompt_date
+            columns:
+              - column: { name: prompt_code }
+              - column: { name: created_at }
+        - createIndex:
+            tableName: openai_request_log
+            indexName: idx_openai_request_log_status_date
+            columns:
+              - column: { name: status }
+              - column: { name: created_at }

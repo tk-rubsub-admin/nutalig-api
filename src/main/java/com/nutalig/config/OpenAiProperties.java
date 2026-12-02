@@ -11,4 +11,15 @@ public class OpenAiProperties {
 
     private String apiKey;
     private String baseUrl;
+    private String projectId;
+    private String adminApiKey;
+    private UsageSyncProperties usageSync = new UsageSyncProperties();
+
+    @Getter
+    @Setter
+    public static class UsageSyncProperties {
+        private boolean enabled;
+        private String cron;
+        private int lookbackDays = 3;
+    }
 }

@@ -53,6 +53,7 @@ public class PurchaseOrderReceivingService {
     private final PurchaseOrderStatusService purchaseOrderStatusService;
     private final ActivityHistoryService activityHistoryService;
     private final GoodReceiptStockMovementService stockMovementService;
+    private final CalendarEventService calendarEventService;
 
     @Transactional(readOnly = true)
     public GoodReceiptDto getReceiveContext(String purchaseOrderNo, Long deliveryId)
@@ -202,6 +203,7 @@ public class PurchaseOrderReceivingService {
 //        stockMovementService.recordReceipt(receipt, userId);
         refreshDeliveryStatus(delivery);
         purchaseOrderStatusService.refresh(purchaseOrder);
+        calendarEventService.syncPurchaseOrderWarehouseEvent(purchaseOrder, userId);
         activityHistoryService.record(
                 ActivityEntityType.PURCHASE_ORDER,
                 purchaseOrderNo,

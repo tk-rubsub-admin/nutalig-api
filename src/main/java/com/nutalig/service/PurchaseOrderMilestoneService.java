@@ -63,6 +63,7 @@ public class PurchaseOrderMilestoneService {
     private final UserRepository userRepository;
     private final LineMessageService lineMessageService;
     private final LineConfiguration lineConfiguration;
+    private final CalendarEventService calendarEventService;
 
     @Transactional
     public void initializeMilestones(PurchaseOrderEntity purchaseOrder, String userId) {
@@ -219,6 +220,9 @@ public class PurchaseOrderMilestoneService {
                 mark(purchaseOrder, PurchaseOrderMilestoneCode.PRODUCTION_IN_PROGRESS,
                         PurchaseOrderMilestoneStatus.COMPLETED,
                         purchaseOrder.getProductionExpectedEndDate(), actualAt, null, userId);
+                calendarEventService.completePurchaseOrderEvent(
+                        purchaseOrder, CalendarEventType.PO_PRODUCTION_DUE,
+                        purchaseOrder.getProductionCompletedDate(), userId);
             }
             case ARRIVED_AT_CARRIER -> {
                 requireCompleted(milestones, PurchaseOrderMilestoneCode.PRODUCTION_COMPLETED,
@@ -300,6 +304,7 @@ public class PurchaseOrderMilestoneService {
                 PurchaseOrderMilestoneStatus.COMPLETED, null, actualAt, note, userId);
         mark(purchaseOrder, PurchaseOrderMilestoneCode.PRODUCTION_IN_PROGRESS,
                 PurchaseOrderMilestoneStatus.IN_PROGRESS, expectedEnd, actualAt, null, userId);
+        calendarEventService.upsertPurchaseOrderProductionEvent(purchaseOrder, expectedEnd, userId);
         notifySalesProductionStartedSafely(purchaseOrder);
     }
 
@@ -485,6 +490,7 @@ public class PurchaseOrderMilestoneService {
                         ? PurchaseOrderMilestoneStatus.PENDING : PurchaseOrderMilestoneStatus.IN_PROGRESS,
                 expectedEndDate, now(), null, userId);
         purchaseOrderRepository.saveAndFlush(purchaseOrder);
+        calendarEventService.upsertPurchaseOrderProductionEvent(purchaseOrder, expectedEndDate, userId);
 
         Map<String, Object> detail = new LinkedHashMap<>();
         detail.put("milestoneCode", PurchaseOrderMilestoneCode.PRODUCTION_IN_PROGRESS.name());

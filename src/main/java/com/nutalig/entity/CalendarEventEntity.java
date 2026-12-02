@@ -35,6 +35,15 @@ public class CalendarEventEntity extends AuditDateEntity {
     @ToString.Include
     private CalendarEventType eventType;
 
+    @Column(name = "status", nullable = false, length = 30)
+    private String status = "ACTIVE";
+
+    @Column(name = "source_module", length = 64)
+    private String sourceModule;
+
+    @Column(name = "source_id", length = 255)
+    private String sourceId;
+
     @Column(name = "start_at", nullable = false)
     @ToString.Include
     private ZonedDateTime startAt;
@@ -60,4 +69,7 @@ public class CalendarEventEntity extends AuditDateEntity {
 
     @Column(name = "updated_by")
     private String updatedBy;
+
+    @OneToMany(mappedBy = "calendarEvent", cascade = CascadeType.ALL, orphanRemoval = true)
+    private java.util.Set<CalendarEventAudienceEntity> audiences = new java.util.LinkedHashSet<>();
 }

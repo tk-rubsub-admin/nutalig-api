@@ -18,4 +18,6 @@ public class CalendarEventDto {
     private String colorCode;
     private String remark;
     private Boolean active;
+    private String sourceModule;
+    private String sourceId;
 }

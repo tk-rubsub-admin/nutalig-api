@@ -158,6 +158,7 @@ public final class DocumentStatusResolver {
             case PENDING -> ApprovalLifecycleStatus.AWAITING_VALIDATION;
             case APPROVE -> ApprovalLifecycleStatus.APPROVED;
             case REJECT -> ApprovalLifecycleStatus.REJECTED;
+            case VOID -> ApprovalLifecycleStatus.NONE;
         };
     }
 

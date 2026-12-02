@@ -66,6 +66,7 @@ databaseChangeLog:
   - changeSet:
       id: 20261126-002-link-component-dictionary
       author: codex
+      validCheckSum: 9:7e59de7535841ccf372263ef70727f8d
       preConditions:
         - onFail: MARK_RAN
         - tableExists:
@@ -95,12 +96,14 @@ databaseChangeLog:
                   name: component_dictionary_id
         - sql:
             sql: |
-              INSERT INTO component_dictionary (component_code, name_th, status, created_date, updated_date)
-              SELECT component_code, MIN(component_name), 'ACTIVE', CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6)
+              INSERT IGNORE INTO component_dictionary (component_code, name_th, status, created_date, updated_date)
+              SELECT MIN(component_code), MIN(component_name), 'ACTIVE', CURRENT_TIMESTAMP(6), CURRENT_TIMESTAMP(6)
               FROM purchase_order_detail_component
               WHERE component_code IS NOT NULL AND TRIM(component_code) <> ''
-              GROUP BY component_code;
+              GROUP BY CONVERT(component_code USING utf8mb4) COLLATE utf8mb4_unicode_ci;
               UPDATE purchase_order_detail_component c
-              INNER JOIN component_dictionary d ON d.component_code = c.component_code
+              INNER JOIN component_dictionary d ON
+                CONVERT(d.component_code USING utf8mb4) COLLATE utf8mb4_unicode_ci =
+                CONVERT(c.component_code USING utf8mb4) COLLATE utf8mb4_unicode_ci
               SET c.component_dictionary_id = d.id
               WHERE c.component_dictionary_id IS NULL;

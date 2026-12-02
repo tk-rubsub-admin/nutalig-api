@@ -23,6 +23,9 @@ public class OpenAiConfig {
         if (apiKey.isBlank()) {
             throw new IllegalStateException("OpenAI API key is blank after property binding");
         }
+        if (openAiProperties.getProjectId() == null || openAiProperties.getProjectId().trim().isBlank()) {
+            log.warn("openai.project-id is blank; OpenAI usage sync and request logging will be unavailable");
+        }
     }
 
     @Bean

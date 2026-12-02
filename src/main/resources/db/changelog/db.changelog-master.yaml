@@ -1,5 +1,9 @@
 databaseChangeLog:
   - include:
+      file: db/changelog/20261202-002-add-openai-usage-dashboard-tables.yaml
+  - include:
+      file: db/changelog/20261202-001-rename-ai-prompt-log-to-openai-request-log.yaml
+  - include:
       file: db/changelog/20261130-003-add-transport-config-permissions.yaml
   - include:
       file: db/changelog/20261130-002-add-transport-provider-config.yaml
@@ -1209,6 +1213,9 @@ databaseChangeLog:
                   CONSTRAINT fk_calendar_event_supplier FOREIGN KEY (supplier_id) REFERENCES supplier (id),
                   CONSTRAINT fk_calendar_event_employee FOREIGN KEY (assigned_to_employee_id) REFERENCES employee (employee_id)
               ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+  - include:
+      file: db/changelog/20261202-003-add-calendar-event-audience.yaml
 
   - changeSet:
       id: 20260616-001-add-rfq-header-shipping-method
