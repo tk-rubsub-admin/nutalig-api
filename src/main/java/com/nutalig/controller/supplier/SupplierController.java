@@ -62,6 +62,12 @@ public class SupplierController {
         return new GeneralResponse<>(SUCCESS, supplierService.updateSupplier(supplierId, request));
     }
 
+    @DeleteMapping("/v1/suppliers/{supplierId}")
+    public GeneralResponse<Void> deleteSupplier(@PathVariable String supplierId) throws DataNotFoundException {
+        supplierService.deleteSupplier(supplierId);
+        return new GeneralResponse<>(SUCCESS);
+    }
+
     @PostMapping(
             path = "/v1/suppliers/{supplierId}/attachments",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE

@@ -130,9 +130,27 @@ public class SupplierService {
         }
         SupplierEntity entity = supplierRepository.findById(supplierId)
                 .orElseThrow(() -> new DataNotFoundException("Supplier " + supplierId + " not found."));
+        if (request.getSupplierName() != null) {
+            if (StringUtils.isBlank(request.getSupplierName())) {
+                throw new InvalidRequestException("Supplier name is required.");
+            }
+            entity.setSupplierName(StringUtils.trimToNull(request.getSupplierName()));
+        }
+        if (request.getSupplierCode() != null) entity.setSupplierCode(StringUtils.trimToNull(request.getSupplierCode()));
+        if (request.getSupplierEmail() != null) entity.setSupplierEmail(StringUtils.trimToNull(request.getSupplierEmail()));
         if (request.getFullAddress() != null) {
             entity.setFullAddress(StringUtils.trimToNull(request.getFullAddress()));
         }
+        if (request.getFullAddressEn() != null) entity.setFullAddressEn(StringUtils.trimToNull(request.getFullAddressEn()));
+        if (request.getCountryCode() != null) entity.setCountryCode(StringUtils.trimToNull(request.getCountryCode()));
+        if (request.getProvince() != null) entity.setProvince(StringUtils.trimToNull(request.getProvince()));
+        if (request.getCity() != null) entity.setCity(StringUtils.trimToNull(request.getCity()));
+        if (request.getDistrict() != null) entity.setDistrict(StringUtils.trimToNull(request.getDistrict()));
+        if (request.getTown() != null) entity.setTown(StringUtils.trimToNull(request.getTown()));
+        if (request.getStreet() != null) entity.setStreet(StringUtils.trimToNull(request.getStreet()));
+        if (request.getDetailAddress() != null) entity.setDetailAddress(StringUtils.trimToNull(request.getDetailAddress()));
+        if (request.getPostalCode() != null) entity.setPostalCode(StringUtils.trimToNull(request.getPostalCode()));
+        if (request.getAdditional() != null) entity.setAdditional(StringUtils.trimToNull(request.getAdditional()));
         if (request.getContacts() != null) {
             CreateSupplierContactRequest input = request.getContacts().stream()
                     .filter(Objects::nonNull)
@@ -156,6 +174,14 @@ public class SupplierService {
             }
         }
         return buildSupplierDto(supplierRepository.save(entity));
+    }
+
+    @Transactional
+    public void deleteSupplier(String supplierId) throws DataNotFoundException {
+        SupplierEntity entity = supplierRepository.findById(supplierId)
+                .orElseThrow(() -> new DataNotFoundException("Supplier " + supplierId + " not found."));
+        entity.setStatus(Status.INACTIVE);
+        supplierRepository.save(entity);
     }
 
     @Transactional(rollbackFor = Exception.class)
