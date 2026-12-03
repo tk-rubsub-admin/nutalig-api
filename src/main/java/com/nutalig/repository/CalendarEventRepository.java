@@ -9,6 +9,8 @@ import java.time.ZonedDateTime;
 import java.util.List;
 import org.springframework.data.repository.query.Param;
 import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.jpa.repository.Lock;
+import jakarta.persistence.LockModeType;
 
 @Repository
 public interface CalendarEventRepository extends JpaRepository<CalendarEventEntity, Long> {
@@ -48,6 +50,21 @@ public interface CalendarEventRepository extends JpaRepository<CalendarEventEnti
 
     java.util.Optional<CalendarEventEntity> findFirstBySourceModuleAndSourceIdAndEventType(
             String sourceModule, String sourceId, CalendarEventType eventType);
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("""
+            SELECT e
+            FROM CalendarEventEntity e
+            WHERE e.sourceModule = :sourceModule
+              AND e.sourceId = :sourceId
+              AND e.eventType = :eventType
+            ORDER BY e.id ASC
+            """)
+    List<CalendarEventEntity> findAllBySourceModuleAndSourceIdAndEventTypeForUpdate(
+            @Param("sourceModule") String sourceModule,
+            @Param("sourceId") String sourceId,
+            @Param("eventType") CalendarEventType eventType
+    );
 
     List<CalendarEventEntity> findAllByActiveTrueAndEventTypeNotAndStartAtLessThanEqualAndEndAtGreaterThanEqualOrderByStartAtAsc(
             CalendarEventType eventType,

@@ -264,8 +264,10 @@ public class CalendarEventService {
         if (purchaseOrder == null || expectedDate == null) return;
         ZonedDateTime now = ZonedDateTime.now(DateUtil.getTimeZone());
         CalendarEventEntity event = calendarEventRepository
-                .findFirstBySourceModuleAndSourceIdAndEventType(
+                .findAllBySourceModuleAndSourceIdAndEventTypeForUpdate(
                         PURCHASE_ORDER_SOURCE, purchaseOrder.getPurchaseOrderNo(), eventType)
+                .stream()
+                .findFirst()
                 .orElseGet(CalendarEventEntity::new);
         event.setTitle(title);
         event.setDescription(description);
@@ -288,6 +290,7 @@ public class CalendarEventService {
         event = calendarEventRepository.saveAndFlush(event);
         CalendarEventEntity persistedEvent = event;
         calendarEventAudienceRepository.deleteAllByCalendarEvent_Id(persistedEvent.getId());
+        calendarEventAudienceRepository.flush();
         Set<CalendarEventAudienceEntity> audiences = new LinkedHashSet<>();
         for (String roleCode : roleCodes) {
             audiences.add(audience(persistedEvent, AUDIENCE_ROLE, "ROLE:" + roleCode, roleCode, null));
@@ -299,7 +302,7 @@ public class CalendarEventService {
             userRepository.findByEmployeeEntity_EmployeeId(salesEmployeeId).ifPresent(user ->
                     audiences.add(audience(persistedEvent, AUDIENCE_USER, "USER:" + user.getId(), null, user.getId())));
         }
-        calendarEventAudienceRepository.saveAll(audiences);
+        calendarEventAudienceRepository.saveAllAndFlush(audiences);
     }
 
     private CalendarEventAudienceEntity audience(CalendarEventEntity event, String type, String key,
