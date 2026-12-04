@@ -2164,6 +2164,14 @@ public class PurchaseOrderService {
 
         List<PurchaseOrderDetailEntity> existingItems = new ArrayList<>(entity.getItems());
         for (PurchaseOrderDetailEntity existingItem : existingItems) {
+            boolean requested = existingItem.getId() != null
+                    && itemRequests.stream().anyMatch(item -> Objects.equals(item.getId(), existingItem.getId()));
+            if (requested) continue;
+            if (existingItem.getId() != null
+                    && purchaseOrderDeliveryRepository.existsByPurchaseOrderDetailId(existingItem.getId())) {
+                throw new InvalidRequestException("Purchase order detail " + existingItem.getId()
+                        + " is already used by a delivery and cannot be removed.");
+            }
             entity.removeItem(existingItem);
         }
 
@@ -2173,7 +2181,9 @@ public class PurchaseOrderService {
                     ? existingById.get(itemRequest.getId())
                     : null;
 
-            PurchaseOrderDetailEntity detail = new PurchaseOrderDetailEntity();
+            PurchaseOrderDetailEntity detail = previousItem != null
+                    ? previousItem : new PurchaseOrderDetailEntity();
+            Long previousSupplierQuoteTierId = previousItem == null ? null : previousItem.getSupplierQuoteTierId();
             detail.setSalesOrderDetail(previousItem != null ? previousItem.getSalesOrderDetail() : null);
             detail.setLineNo(lineNo++);
             detail.setName(StringUtils.trimToNull(itemRequest.getName()));
@@ -2199,18 +2209,21 @@ public class PurchaseOrderService {
                     itemRequest.getSupplierCurrency(), itemRequest.getSupplierUnitPrice(),
                     itemRequest.getSupplierShippingCost(), null, itemRequest.getSupplierUnitPrice());
             if (itemRequest.getComponents() != null) {
+                detail.getComponents().clear();
                 replaceComponents(detail, itemRequest.getComponents());
             } else if (previousItem != null) {
-                copyComponents(previousItem, detail);
+                // Keep the existing component snapshots when the client does not send components.
             } else {
                 snapshotComponentsFromSupplierQuote(detail);
             }
-            if (previousItem != null && Objects.equals(previousItem.getSupplierQuoteTierId(), detail.getSupplierQuoteTierId())) {
-                purchaseOrderCbmService.copyAndRecalculateSnapshots(previousItem, detail);
+            if (previousItem != null && Objects.equals(previousSupplierQuoteTierId, detail.getSupplierQuoteTierId())) {
+                purchaseOrderCbmService.recalculateDetail(detail);
             } else {
                 purchaseOrderCbmService.snapshotFromSupplierQuote(detail);
             }
-            entity.addItem(detail);
+            if (previousItem == null) {
+                entity.addItem(detail);
+            }
         }
     }
 

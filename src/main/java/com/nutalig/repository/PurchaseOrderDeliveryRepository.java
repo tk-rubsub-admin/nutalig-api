@@ -9,6 +9,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 
 import java.util.List;
+import org.springframework.data.repository.query.Param;
+import org.springframework.data.jpa.repository.Query;
 
 public interface PurchaseOrderDeliveryRepository extends JpaRepository<PurchaseOrderDeliveryEntity, Long>, JpaSpecificationExecutor<PurchaseOrderDeliveryEntity> {
     @Override
@@ -22,4 +24,11 @@ public interface PurchaseOrderDeliveryRepository extends JpaRepository<PurchaseO
     long countByPurchaseOrder_PurchaseOrderNo(String purchaseOrderNo);
 
     List<PurchaseOrderDeliveryEntity> findAllByPurchaseOrder_PurchaseOrderNo(String purchaseOrderNo);
+
+    @Query("""
+            select case when count(detail) > 0 then true else false end
+            from PurchaseOrderDeliveryDetailEntity detail
+            where detail.purchaseOrderDetail.id = :purchaseOrderDetailId
+            """)
+    boolean existsByPurchaseOrderDetailId(@Param("purchaseOrderDetailId") Long purchaseOrderDetailId);
 }

@@ -560,8 +560,8 @@ public class PurchaseOrderPaymentService {
             throw new InvalidRequestException("amount, amountThb and exchangeRate are required");
         }
         BigDecimal expectedAmountThb = amount.multiply(exchangeRate)
-                .setScale(2, RoundingMode.HALF_UP);
-        BigDecimal actualAmountThb = amountThb.setScale(2, RoundingMode.HALF_UP);
+                .setScale(2, RoundingMode.FLOOR);
+        BigDecimal actualAmountThb = amountThb.setScale(2, RoundingMode.FLOOR);
         if (expectedAmountThb.compareTo(actualAmountThb) != 0) {
             throw new InvalidRequestException(
                     "amountThb must equal amount multiplied by exchangeRate (expected "
