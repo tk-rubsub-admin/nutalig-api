@@ -34,6 +34,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.time.ZonedDateTime;
 import java.util.*;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import static com.nutalig.repository.specification.SupplierSpecification.*;
@@ -53,6 +54,7 @@ public class SupplierService {
     private final SystemConfigRepository systemConfigRepository;
     private final LeadTimeConfigRepository leadTimeConfigRepository;
     private final ProductFamilyRepository productFamilyRepository;
+    private final ProductSubtype1Repository productSubtype1Repository;
     private final ProductMaterialRepository productMaterialRepository;
     private final ProductFamilyMapper productFamilyMapper;
     private final ProductMaterialMapper productMaterialMapper;
@@ -152,26 +154,42 @@ public class SupplierService {
         if (request.getPostalCode() != null) entity.setPostalCode(StringUtils.trimToNull(request.getPostalCode()));
         if (request.getAdditional() != null) entity.setAdditional(StringUtils.trimToNull(request.getAdditional()));
         if (request.getContacts() != null) {
-            CreateSupplierContactRequest input = request.getContacts().stream()
-                    .filter(Objects::nonNull)
-                    .filter(contact -> Boolean.TRUE.equals(contact.getIsDefault()))
-                    .findFirst()
-                    .orElse(request.getContacts().stream().filter(Objects::nonNull).findFirst().orElse(null));
-            if (input != null) {
-                SupplierContactEntity contact = entity.getContacts().stream()
-                        .filter(item -> Boolean.TRUE.equals(item.getIsDefault()))
-                        .findFirst().orElse(null);
-                if (contact == null) {
+            Map<Long, SupplierContactEntity> existingContacts = entity.getContacts().stream()
+                    .filter(contact -> contact.getId() != null)
+                    .collect(Collectors.toMap(SupplierContactEntity::getId, contact -> contact));
+            List<SupplierContactEntity> updatedContacts = new ArrayList<>();
+            boolean defaultAssigned = false;
+
+            for (CreateSupplierContactRequest input : request.getContacts()) {
+                if (input == null || StringUtils.isAllBlank(
+                        input.getContactName(), input.getContactNumber(), input.getWechat())) {
+                    continue;
+                }
+
+                SupplierContactEntity contact;
+                if (input.getId() == null) {
                     contact = new SupplierContactEntity();
-                    contact.setIsDefault(true);
-                    entity.addContact(contact);
+                } else {
+                    contact = existingContacts.get(input.getId());
+                    if (contact == null) {
+                        throw new InvalidRequestException("Supplier contact " + input.getId() + " not found.");
+                    }
                 }
                 contact.setContactName(StringUtils.trimToNull(input.getContactName()));
                 contact.setContactNumber(StringUtils.trimToNull(input.getContactNumber()));
                 contact.setWechat(StringUtils.trimToNull(input.getWechat()));
-                SupplierContactEntity selectedContact = contact;
-                entity.getContacts().stream().filter(item -> item != selectedContact).forEach(item -> item.setIsDefault(false));
+                boolean isDefault = Boolean.TRUE.equals(input.getIsDefault()) && !defaultAssigned;
+                contact.setIsDefault(isDefault);
+                defaultAssigned = defaultAssigned || isDefault;
+                contact.setSupplier(entity);
+                updatedContacts.add(contact);
             }
+
+            if (!updatedContacts.isEmpty() && !defaultAssigned) {
+                updatedContacts.get(0).setIsDefault(true);
+            }
+            entity.getContacts().clear();
+            entity.getContacts().addAll(updatedContacts);
         }
         return buildSupplierDto(supplierRepository.save(entity));
     }
@@ -276,10 +294,11 @@ public class SupplierService {
     }
 
     @Transactional(readOnly = true)
-    public List<SupplierDto> suggestSuppliers(String productFamilyCode, String productMaterialCode) {
-        log.info("Suggest suppliers by family {} material {}", productFamilyCode, productMaterialCode);
+    public List<SupplierDto> suggestSuppliers(String productFamilyCode, String productSubtype1Code, String productMaterialCode) {
+        log.info("Suggest suppliers by family {} subtype1 {} material {}", productFamilyCode, productSubtype1Code, productMaterialCode);
 
         String familyCode = StringUtils.trimToNull(productFamilyCode);
+        String subtype1Code = StringUtils.trimToNull(productSubtype1Code);
         String materialCode = StringUtils.trimToNull(productMaterialCode);
         if (familyCode == null) {
             return List.of();
@@ -287,6 +306,7 @@ public class SupplierService {
 
         return supplierCapabilityRepository.findSuggestedSuppliers(
                         familyCode,
+                        subtype1Code,
                         materialCode,
                         Status.ACTIVE,
                         Status.ACTIVE
@@ -640,21 +660,16 @@ public class SupplierService {
                 throw new InvalidRequestException("Product family code is required.");
             }
 
-            if (supplierCapabilityRepository.existsBySupplier_IdAndProductFamilyCodeAndProductMaterialCodeIsNullAndStatus(
-                    supplierId, productFamilyCode, Status.ACTIVE
-            )) {
-                throw new InvalidRequestException(
-                        "Supplier " + supplierId + " already has family capability " + productFamilyCode + "."
-                );
-            }
-
             ProductFamilyEntity productFamily = productFamilyRepository.findByCodeAndIsActiveTrue(productFamilyCode)
                     .orElseThrow(() -> new DataNotFoundException("Product family code " + productFamilyCode + " not found."));
+            String productSubtype1Code = StringUtils.trimToNull(requestedCapability.getProductSubtype1Code());
+            ProductSubtype1Entity productSubtype1 = resolveProductSubtype1(productFamilyCode, productSubtype1Code);
 
             List<ProductMaterialEntity> productMaterials = resolveProductMaterials(productFamilyCode, requestedCapability);
             for (ProductMaterialEntity productMaterial : productMaterials) {
                 String productMaterialCode = productMaterial.getCode();
-                String pendingCapabilityKey = buildCapabilityKey(productFamilyCode, productMaterialCode);
+                String pendingCapabilityKey = buildCapabilityKey(
+                        productFamilyCode, productSubtype1Code, productMaterialCode);
 
                 if (!pendingCapabilityKeys.add(pendingCapabilityKey)) {
                     throw new InvalidRequestException(
@@ -662,12 +677,18 @@ public class SupplierService {
                     );
                 }
 
-                if (supplierCapabilityRepository.existsBySupplier_IdAndProductFamilyCodeAndProductMaterialCodeAndStatus(
-                        supplierId, productFamilyCode, productMaterialCode, Status.ACTIVE
+                if (supplierCapabilityRepository.existsApplicableCapability(
+                        supplierId,
+                        productFamilyCode,
+                        productSubtype1Code,
+                        productMaterialCode,
+                        Status.ACTIVE
                 )) {
                     throw new InvalidRequestException(
                             "Supplier " + supplierId + " already has material capability "
-                                    + productFamilyCode + ":" + productMaterialCode + "."
+                                    + productFamilyCode + ":"
+                                    + StringUtils.defaultString(productSubtype1Code, "*") + ":"
+                                    + productMaterialCode + "."
                     );
                 }
 
@@ -675,6 +696,8 @@ public class SupplierService {
                 capability.setSupplier(supplier);
                 capability.setProductFamilyCode(productFamilyCode);
                 capability.setProductFamily(productFamily);
+                capability.setProductSubtype1Code(productSubtype1Code);
+                capability.setProductSubtype1(productSubtype1);
                 capability.setProductMaterialCode(productMaterialCode);
                 capability.setProductMaterial(productMaterial);
                 capability.setStatus(Status.ACTIVE);
@@ -684,6 +707,78 @@ public class SupplierService {
 
         supplierCapabilityRepository.saveAll(capabilitiesToSave);
 
+        return getSupplierCapabilities(supplierId);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public List<SupplierCapabilityDto> replaceSupplierCapabilities(
+            String supplierId,
+            AddSupplierMaterialCapabilityRequest request
+    ) throws DataNotFoundException, InvalidRequestException {
+        SupplierEntity supplier = validateSupplierExists(supplierId);
+        List<SupplierCapabilityEntity> activeCapabilities =
+                supplierCapabilityRepository.findAllBySupplier_IdAndStatusOrderByProductFamilyCodeAscProductMaterialCodeAsc(
+                        supplierId, Status.ACTIVE);
+        supplierCapabilityRepository.deleteAll(activeCapabilities);
+
+        List<AddSupplierMaterialCapability> requestedCapabilities = request == null
+                || request.getCapabilities() == null
+                ? List.of()
+                : request.getCapabilities();
+        Set<String> capabilityKeys = new LinkedHashSet<>();
+        List<SupplierCapabilityEntity> capabilitiesToSave = new ArrayList<>();
+
+        for (AddSupplierMaterialCapability requestedCapability : requestedCapabilities) {
+            if (requestedCapability == null) {
+                throw new InvalidRequestException("Capability item is required.");
+            }
+            String productFamilyCode = StringUtils.trimToNull(requestedCapability.getProductFamilyCode());
+            if (productFamilyCode == null) {
+                throw new InvalidRequestException("Product family code is required.");
+            }
+
+            ProductFamilyEntity productFamily = productFamilyRepository.findByCodeAndIsActiveTrue(productFamilyCode)
+                    .orElseThrow(() -> new DataNotFoundException("Product family code " + productFamilyCode + " not found."));
+            String productSubtype1Code = StringUtils.trimToNull(requestedCapability.getProductSubtype1Code());
+            ProductSubtype1Entity productSubtype1 = resolveProductSubtype1(productFamilyCode, productSubtype1Code);
+            String capabilityKey = productFamilyCode + "|" + StringUtils.defaultString(productSubtype1Code);
+            if (!capabilityKeys.add(capabilityKey)) {
+                throw new InvalidRequestException("Product family and subtype1 capability must be unique.");
+            }
+            List<String> materialCodes = normalizeMaterialCodes(requestedCapability.getProductMaterialCode());
+            if (materialCodes.isEmpty()) {
+                SupplierCapabilityEntity capability = new SupplierCapabilityEntity();
+                capability.setSupplier(supplier);
+                capability.setProductFamilyCode(productFamilyCode);
+                capability.setProductFamily(productFamily);
+                capability.setProductSubtype1Code(productSubtype1Code);
+                capability.setProductSubtype1(productSubtype1);
+                capability.setStatus(Status.ACTIVE);
+                capabilitiesToSave.add(capability);
+                continue;
+            }
+
+            for (String materialCode : materialCodes) {
+                ProductMaterialId productMaterialId = new ProductMaterialId();
+                productMaterialId.setProductFamilyCode(productFamilyCode);
+                productMaterialId.setCode(materialCode);
+                ProductMaterialEntity productMaterial = productMaterialRepository.findById(productMaterialId)
+                        .orElseThrow(() -> new DataNotFoundException(
+                                "Product material code " + materialCode + " not found in family " + productFamilyCode + "."));
+                SupplierCapabilityEntity capability = new SupplierCapabilityEntity();
+                capability.setSupplier(supplier);
+                capability.setProductFamilyCode(productFamilyCode);
+                capability.setProductFamily(productFamily);
+                capability.setProductSubtype1Code(productSubtype1Code);
+                capability.setProductSubtype1(productSubtype1);
+                capability.setProductMaterialCode(materialCode);
+                capability.setProductMaterial(productMaterial);
+                capability.setStatus(Status.ACTIVE);
+                capabilitiesToSave.add(capability);
+            }
+        }
+
+        supplierCapabilityRepository.saveAll(capabilitiesToSave);
         return getSupplierCapabilities(supplierId);
     }
 
@@ -1124,18 +1219,22 @@ public class SupplierService {
                 continue;
             }
 
+            String capabilityKey = capability.getProductFamilyCode() + "|"
+                    + StringUtils.defaultString(capability.getProductSubtype1Code());
             SupplierCapabilityDto capabilityDto = capabilityMap.computeIfAbsent(
-                    capability.getProductFamilyCode(),
+                    capabilityKey,
                     key -> {
                         SupplierCapabilityDto dto = new SupplierCapabilityDto();
                         dto.setProductFamilyCode(capability.getProductFamilyCode());
                         dto.setProductFamily(toProductFamilyDto(capability.getProductFamily()));
+                        dto.setProductSubtype1Code(capability.getProductSubtype1Code());
+                        dto.setProductSubtype1(toProductSubtype1Dto(capability.getProductSubtype1()));
                         return dto;
                     }
             );
 
             if (capability.getProductMaterialCode() == null) {
-                capabilityDto.setCoversAllMaterials(false);
+                capabilityDto.setCoversAllMaterials(true);
                 capabilityDto.getMaterials().clear();
                 List<ProductMaterialEntity> familyMaterials = familyMaterialsMap.computeIfAbsent(
                         capability.getProductFamilyCode(),
@@ -1148,14 +1247,15 @@ public class SupplierService {
                     materialDto.setProductMaterial(toProductMaterialDto(productMaterial));
                     capabilityDto.getMaterials().add(materialDto);
                 }
-                familyAllMaterialsMap.put(capability.getProductFamilyCode(), true);
+                familyAllMaterialsMap.put(capabilityKey, true);
                 continue;
             }
 
-            if (Boolean.TRUE.equals(familyAllMaterialsMap.get(capability.getProductFamilyCode()))) {
+            if (Boolean.TRUE.equals(familyAllMaterialsMap.get(capabilityKey))) {
                 continue;
             }
 
+            capabilityDto.setCoversAllMaterials(false);
             SupplierCapabilityMaterialDto materialDto = new SupplierCapabilityMaterialDto();
             materialDto.setProductMaterialCode(capability.getProductMaterialCode());
             materialDto.setProductMaterial(toProductMaterialDto(capability.getProductMaterial()));
@@ -1181,6 +1281,35 @@ public class SupplierService {
             return null;
         }
         return productMaterialMapper.toDto(entity);
+    }
+
+    private ProductSubtype1Dto toProductSubtype1Dto(ProductSubtype1Entity entity) {
+        if (entity == null) {
+            return null;
+        }
+        ProductSubtype1Dto dto = new ProductSubtype1Dto();
+        dto.setCode(entity.getCode());
+        dto.setProductFamilyCode(entity.getProductFamilyCode());
+        dto.setNameTh(entity.getNameTh());
+        dto.setNameEn(entity.getNameEn());
+        dto.setSubtype2Required(entity.getSubtype2Required());
+        return dto;
+    }
+
+    private ProductSubtype1Entity resolveProductSubtype1(String productFamilyCode, String productSubtype1Code)
+            throws DataNotFoundException, InvalidRequestException {
+        if (StringUtils.isBlank(productSubtype1Code)) {
+            return null;
+        }
+        ProductSubtype1Entity productSubtype1 = productSubtype1Repository.findById(productSubtype1Code)
+                .orElseThrow(() -> new DataNotFoundException(
+                        "Product subtype1 code " + productSubtype1Code + " not found."));
+        if (!StringUtils.equals(productFamilyCode, productSubtype1.getProductFamilyCode())) {
+            throw new InvalidRequestException(
+                    "Product subtype1 code " + productSubtype1Code
+                            + " does not belong to product family " + productFamilyCode + ".");
+        }
+        return productSubtype1;
     }
 
     private List<ProductMaterialEntity> resolveProductMaterials(
@@ -1227,7 +1356,13 @@ public class SupplierService {
         return new ArrayList<>(normalizedCodes);
     }
 
-    private String buildCapabilityKey(String productFamilyCode, String productMaterialCode) {
-        return productFamilyCode + "|" + productMaterialCode;
+    private String buildCapabilityKey(
+            String productFamilyCode,
+            String productSubtype1Code,
+            String productMaterialCode
+    ) {
+        return productFamilyCode + "|"
+                + StringUtils.defaultString(productSubtype1Code) + "|"
+                + productMaterialCode;
     }
 }

@@ -154,7 +154,7 @@ public class DashboardService {
         dashboard.setProcurementKpiChart(buildProcurementKpiChart(rfqs, months));
         dashboard.setSalesCountChart(buildSalesCountChart(rfqs, roleCode, months));
         dashboard.setCustomerTypeCountChart(buildCustomerTypeCountChart(rfqs, roleCode, months));
-        List<DashboardDistributionChartDto> distributionCharts = buildDistributionCharts(rfqs, roleCode);
+        List<DashboardDistributionChartDto> distributionCharts = buildDistributionCharts(rfqs, roleCode, months);
         distributionCharts.add(buildPurchaseOrderCreatorChart(purchaseOrders));
         dashboard.setDistributionCharts(distributionCharts);
         dashboard.setWorkQueues(buildWorkQueues(rfqs, startDate, endDate, selectedFilters, rfqIdsWithQuotation));
@@ -609,7 +609,11 @@ public class DashboardService {
         return 3;
     }
 
-    private List<DashboardDistributionChartDto> buildDistributionCharts(List<RfqHeaderEntity> rfqs, String roleCode) {
+    private List<DashboardDistributionChartDto> buildDistributionCharts(
+            List<RfqHeaderEntity> rfqs,
+            String roleCode,
+            List<LocalDate> months
+    ) {
         List<DashboardDistributionChartDto> charts = new ArrayList<>();
 
         charts.add(distributionChart(
@@ -648,19 +652,23 @@ public class DashboardService {
                 ALL_RFQ_VISIBLE_TO
         ));
 
-        charts.add(distributionChart(
+        List<RfqHeaderEntity> closedRfqs = rfqs.stream()
+                .filter(rfq -> rfq.getStatus() == RfqStatus.CLOSED)
+                .toList();
+        DashboardDistributionChartDto closeReasonChart = distributionChart(
                 "rfq-by-close-reason",
                 "dashboard.rfq.charts.closeReason.title",
                 "dashboard.rfq.charts.closeReason.subtitle",
-                buildBreakdown(
-                        rfqs.stream()
-                                .filter(rfq -> rfq.getStatus() == RfqStatus.CLOSED)
-                                .toList(),
-                        this::getCloseReasonLabel,
-                        Integer.MAX_VALUE
-                ),
+                buildBreakdown(closedRfqs, this::getCloseReasonLabel, Integer.MAX_VALUE),
                 ALL_RFQ_VISIBLE_TO
+        );
+        closeReasonChart.setSeries(buildMonthlyBreakdown(
+                closedRfqs,
+                months,
+                closeReasonChart.getItems(),
+                this::getCloseReasonLabel
         ));
+        charts.add(closeReasonChart);
 
         boolean procurementView = StringUtils.equals(roleCode, "PROCUREMENT");
         charts.add(distributionChart(

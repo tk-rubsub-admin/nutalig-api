@@ -7,6 +7,7 @@ import com.nutalig.config.OpenAiProperties;
 import com.nutalig.entity.OpenAiCostDailyEntity;
 import com.nutalig.entity.OpenAiUsageDailyEntity;
 import com.nutalig.entity.OpenAiUsageSyncRunEntity;
+import com.nutalig.entity.ScheduledJobExecutionEntity;
 import com.nutalig.repository.OpenAiCostDailyRepository;
 import com.nutalig.repository.OpenAiUsageDailyRepository;
 import com.nutalig.repository.OpenAiUsageSyncRunRepository;
@@ -33,6 +34,7 @@ public class OpenAiUsageSyncService {
     private final OpenAiUsageDailyRepository usageRepository;
     private final OpenAiCostDailyRepository costRepository;
     private final ObjectMapper objectMapper;
+    private final ScheduledJobExecutionService executionService;
 
     public OpenAiUsageSyncRunEntity sync(LocalDate startDate, LocalDate endDate) {
         if (startDate == null || endDate == null || endDate.isBefore(startDate)) {
@@ -70,8 +72,21 @@ public class OpenAiUsageSyncService {
     @Scheduled(cron = "${openai.usage-sync.cron}")
     public void scheduledSync() {
         if (!properties.getUsageSync().isEnabled()) return;
+        executionService.execute("OPENAI_USAGE_SYNC", "OPENAI", "SCHEDULED", this::runConfiguredSync);
+    }
+
+    public ScheduledJobExecutionEntity runManualJob() {
+        return executionService.execute("OPENAI_USAGE_SYNC", "OPENAI", "MANUAL", this::runConfiguredSync);
+    }
+
+    private int runConfiguredSync() {
         LocalDate end = LocalDate.now(ZoneOffset.UTC);
-        sync(end.minusDays(Math.max(0, properties.getUsageSync().getLookbackDays() - 1)), end);
+        OpenAiUsageSyncRunEntity result = sync(
+                end.minusDays(Math.max(0, properties.getUsageSync().getLookbackDays() - 1)), end);
+        if ("FAILED".equals(result.getStatus())) {
+            throw new IllegalStateException(result.getErrorMessage());
+        }
+        return result.getRecordsInserted() == null ? 0 : result.getRecordsInserted();
     }
 
     private OpenAiUsageSyncRunEntity newRun(String projectId, LocalDate start, LocalDate end) {

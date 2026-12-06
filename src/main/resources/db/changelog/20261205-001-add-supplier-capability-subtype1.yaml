@@ -1,0 +1,36 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261205-001-add-supplier-capability-subtype1
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - onError: HALT
+        - tableExists:
+            tableName: supplier_product_capability
+        - not:
+            - columnExists:
+                tableName: supplier_product_capability
+                columnName: product_subtype1_code
+      changes:
+        - addColumn:
+            tableName: supplier_product_capability
+            columns:
+              - column:
+                  name: product_subtype1_code
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: true
+        - createIndex:
+            tableName: supplier_product_capability
+            indexName: idx_supplier_product_capability_family_subtype1
+            columns:
+              - column:
+                  name: product_family_code
+              - column:
+                  name: product_subtype1_code
+        - addForeignKeyConstraint:
+            baseTableName: supplier_product_capability
+            baseColumnNames: product_subtype1_code
+            referencedTableName: product_subtype1
+            referencedColumnNames: code
+            constraintName: fk_supplier_product_capability_subtype1

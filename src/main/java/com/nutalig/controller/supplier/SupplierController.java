@@ -275,6 +275,16 @@ public class SupplierController {
         return new GeneralResponse<>(SUCCESS, response);
     }
 
+    @PutMapping("/v1/suppliers/{supplierId}/capabilities")
+    public GeneralResponse<java.util.List<SupplierCapabilityDto>> replaceSupplierCapabilities(
+            @PathVariable String supplierId,
+            @RequestBody AddSupplierMaterialCapabilityRequest request
+    ) throws DataNotFoundException, InvalidRequestException {
+        java.util.List<SupplierCapabilityDto> response =
+                supplierService.replaceSupplierCapabilities(supplierId, request);
+        return new GeneralResponse<>(SUCCESS, response);
+    }
+
     @PostMapping("/v1/suppliers/suggest-suppliers")
     public GeneralResponse<java.util.List<SupplierCapabilityDto>> suggestSupplierCapabilities(
             @RequestBody SuggestSupplierCapabilitiesRequest request

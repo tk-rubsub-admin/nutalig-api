@@ -173,6 +173,14 @@ public class RequestPriceHeaderSpecification {
         };
     }
 
+    public static Specification<RfqHeaderEntity> requestedDateTimeLessThanOrEqualTo(ZonedDateTime end) {
+        if (end == null) {
+            return null;
+        }
+
+        return (root, query, cb) -> cb.lessThanOrEqualTo(root.get("requestedDate"), end);
+    }
+
     public static Specification<RfqHeaderEntity> keywordContain(String keyword) {
         if (StringUtils.isBlank(keyword)) {
             return null;

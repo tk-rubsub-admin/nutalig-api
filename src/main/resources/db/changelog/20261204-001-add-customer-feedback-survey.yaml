@@ -1,0 +1,148 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261204-001-add-customer-feedback-survey
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: customer_feedback_survey
+      changes:
+        - createTable:
+            tableName: customer_feedback_survey
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: survey_token_hash
+                  type: CHAR(64)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sales_order_no
+                  type: VARCHAR(50)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: customer_id
+                  type: VARCHAR(255)
+              - column:
+                  name: status
+                  type: VARCHAR(20)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: channel
+                  type: VARCHAR(20)
+              - column:
+                  name: recipient_snapshot
+                  type: VARCHAR(255)
+              - column:
+                  name: expires_at
+                  type: DATETIME(6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: sent_at
+                  type: DATETIME(6)
+              - column:
+                  name: opened_at
+                  type: DATETIME(6)
+              - column:
+                  name: responded_at
+                  type: DATETIME(6)
+              - column:
+                  name: created_date
+                  type: DATETIME(6)
+              - column:
+                  name: updated_date
+                  type: DATETIME(6)
+        - addUniqueConstraint:
+            tableName: customer_feedback_survey
+            columnNames: survey_token_hash
+            constraintName: uk_customer_feedback_survey_token
+        - addUniqueConstraint:
+            tableName: customer_feedback_survey
+            columnNames: sales_order_no
+            constraintName: uk_customer_feedback_survey_sales_order
+        - createIndex:
+            tableName: customer_feedback_survey
+            indexName: idx_customer_feedback_survey_customer_date
+            columns:
+              - column:
+                  name: customer_id
+              - column:
+                  name: created_date
+        - createIndex:
+            tableName: customer_feedback_survey
+            indexName: idx_customer_feedback_survey_status_expiry
+            columns:
+              - column:
+                  name: status
+              - column:
+                  name: expires_at
+
+  - changeSet:
+      id: 20261204-002-add-customer-feedback-response
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: customer_feedback_response
+      changes:
+        - createTable:
+            tableName: customer_feedback_response
+            columns:
+              - column:
+                  name: id
+                  type: BIGINT
+                  autoIncrement: true
+                  constraints:
+                    primaryKey: true
+                    nullable: false
+              - column:
+                  name: survey_id
+                  type: BIGINT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: rating
+                  type: INT
+                  constraints:
+                    nullable: false
+              - column:
+                  name: comment
+                  type: VARCHAR(2000)
+              - column:
+                  name: submitted_at
+                  type: DATETIME(6)
+                  constraints:
+                    nullable: false
+              - column:
+                  name: submitted_ip_hash
+                  type: CHAR(64)
+              - column:
+                  name: user_agent
+                  type: VARCHAR(500)
+        - addUniqueConstraint:
+            tableName: customer_feedback_response
+            columnNames: survey_id
+            constraintName: uk_customer_feedback_response_survey
+        - addForeignKeyConstraint:
+            baseTableName: customer_feedback_response
+            baseColumnNames: survey_id
+            referencedTableName: customer_feedback_survey
+            referencedColumnNames: id
+            constraintName: fk_customer_feedback_response_survey
+        - createIndex:
+            tableName: customer_feedback_response
+            indexName: idx_customer_feedback_response_submitted_at
+            columns:
+              - column:
+                  name: submitted_at

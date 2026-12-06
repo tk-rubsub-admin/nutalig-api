@@ -108,6 +108,7 @@ public class SalesOrderService {
     private final SalesOrderAttachmentRepository salesOrderAttachmentRepository;
     private final SalesOrderItemShippingService salesOrderItemShippingService;
     private final SalesOrderPaymentScheduleService salesOrderPaymentScheduleService;
+    private final CustomerFeedbackSurveyService customerFeedbackSurveyService;
 
     record SalesOrderSummary(
             BigDecimal subTotal,
@@ -167,7 +168,14 @@ public class SalesOrderService {
         entity.setPaymentStatus(SalesOrderPaymentStatus.UNPAID);
         entity.setPaidTotal(BigDecimal.ZERO);
         entity.setOutstandingTotal(BigDecimal.ZERO);
-        entity.setRemark(request.getRemark());
+        String remark = StringUtils.trimToNull(request.getRemark());
+        if (remark == null && StringUtils.isNotBlank(request.getQuotationNo())) {
+            remark = quotationRepository.findById(request.getQuotationNo().trim())
+                    .map(QuotationEntity::getRemark)
+                    .map(StringUtils::trimToNull)
+                    .orElse(null);
+        }
+        entity.setRemark(remark);
         entity.setRevNo(0);
         entity.setCreatedDate(now);
         entity.setCreatedBy(user);
@@ -190,6 +198,7 @@ public class SalesOrderService {
         salesOrderPaymentScheduleService.initializeSchedules(entity, now);
 
         salesOrderRepository.save(entity);
+        customerFeedbackSurveyService.ensureForCompletedSalesOrder(entity.getSalesOrderNo());
         refreshCustomerOrderTotal(customer);
         recalculatePaymentSummary(entity.getSalesOrderNo());
 
@@ -346,6 +355,7 @@ public class SalesOrderService {
         }
 
         salesOrderRepository.save(entity);
+        customerFeedbackSurveyService.ensureForCompletedSalesOrder(entity.getSalesOrderNo());
         refreshCustomerOrderTotal(entity.getCustomer());
         salesPerformanceService.refreshForSalesOrder(entity);
         customerAnnualSalesService.refreshForSalesOrder(entity);

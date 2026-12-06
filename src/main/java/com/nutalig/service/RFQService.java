@@ -426,7 +426,10 @@ public class RFQService {
         }
 
         String productMaterialCode = StringUtils.trimToNull(entity.getMaterialCode());
-        return supplierService.suggestSuppliers(productFamilyCode, productMaterialCode);
+        String productSubtype1Code = entity.getProductUsage() == null
+                ? null
+                : StringUtils.trimToNull(entity.getProductUsage().getCode());
+        return supplierService.suggestSuppliers(productFamilyCode, productSubtype1Code, productMaterialCode);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -1824,12 +1827,91 @@ public class RFQService {
     public RfqHeaderDto acceptRFQ(String id, String userId) throws DataNotFoundException, InvalidRequestException {
         RfqHeaderEntity entity = getEntityById(id);
         String actor = userProfileService.getNameFromId(userId);
-        ZonedDateTime now = ZonedDateTime.now(DateUtil.getTimeZone());
 
         if (!RfqStatus.NEW.equals(entity.getStatus())) {
             throw new InvalidRequestException("Only RFQ with NEW status can be accepted.");
         }
 
+        UserEntity procurementUser = userRepository.findById(userId)
+                .orElseThrow(() -> new DataNotFoundException("User " + userId + " not found."));
+        acceptRfqInternal(entity, procurementUser.getEmployeeEntity(), userId, actor,
+                ActivityActorType.USER, ActivitySource.API, true);
+
+        return mapToDto(entity);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public int autoAssignOverdueNewRfqs() throws DataNotFoundException, InvalidRequestException {
+        AppProperties.RfqAutoAssignment config = appProperties.getRfqAutoAssignment();
+        int ageHours = config == null || config.getAgeHours() <= 0 ? 72 : config.getAgeHours();
+        ZonedDateTime now = ZonedDateTime.now(DateUtil.getTimeZone());
+        ZonedDateTime cutoff = now.minusHours(ageHours);
+
+        List<RfqHeaderEntity> rfqs = requestPriceHeaderRepository.findAll(
+                Specification.where(statusEqual(RfqStatus.NEW))
+                        .and(isAcceptEqual(Boolean.FALSE))
+                        .and(requestedDateTimeLessThanOrEqualTo(cutoff)),
+                Sort.by(Sort.Direction.ASC, "requestedDate").and(Sort.by(Sort.Direction.ASC, "id"))
+        );
+        if (rfqs.isEmpty()) {
+            log.info("RFQ auto assignment found no overdue NEW RFQs. cutoff={}", cutoff);
+            return 0;
+        }
+
+        List<EmployeeEntity> procurementEmployees = userRepository.findByRoleIn(List.of(PROCUREMENT_ROLE_CODE)).stream()
+                .filter(user -> Status.ACTIVE.equals(user.getStatus()))
+                .map(UserEntity::getEmployeeEntity)
+                .filter(Objects::nonNull)
+                .filter(employee -> com.nutalig.constant.EmployeeStatus.ACTIVE.equals(employee.getStatus()))
+                .filter(employee -> StringUtils.isNotBlank(employee.getEmployeeId()))
+                .sorted(Comparator.comparing(EmployeeEntity::getEmployeeId))
+                .toList();
+
+        if (procurementEmployees.isEmpty()) {
+            log.warn("RFQ auto assignment skipped because no active PROCUREMENT users were found. rfqCount={}", rfqs.size());
+            return 0;
+        }
+
+        Map<String, Integer> assignmentSummary = new LinkedHashMap<>();
+        Map<String, List<String>> assignedRfqIdsByProcurement = new LinkedHashMap<>();
+        for (int index = 0; index < rfqs.size(); index++) {
+            RfqHeaderEntity entity = rfqs.get(index);
+            EmployeeEntity procurement = procurementEmployees.get(index % procurementEmployees.size());
+            acceptRfqInternal(entity, procurement, "SYSTEM", "ระบบอัตโนมัติ",
+                    ActivityActorType.JOB, ActivitySource.BATCH, true);
+            sendAutoAssignedNotificationToProcurement(entity);
+            assignmentSummary.merge(procurement.getEmployeeId(), 1, Integer::sum);
+            assignedRfqIdsByProcurement
+                    .computeIfAbsent(procurement.getEmployeeId(), key -> new ArrayList<>())
+                    .add(entity.getId());
+        }
+
+        assignedRfqIdsByProcurement.forEach((procurementId, rfqIds) ->
+                log.info("RFQ auto assignment detail. procurementId={}, rfqCount={}, rfqIds={}",
+                        procurementId, rfqIds.size(), rfqIds));
+
+        log.info("RFQ auto assignment completed. cutoff={}, eligible={}, assigned={}, assignmentSummary={}",
+                cutoff, rfqs.size(), rfqs.size(), assignmentSummary);
+        return rfqs.size();
+    }
+
+    private void acceptRfqInternal(
+            RfqHeaderEntity entity,
+            EmployeeEntity procurement,
+            String actorId,
+            String actorName,
+            ActivityActorType actorType,
+            ActivitySource source,
+            boolean notifySales
+    ) throws DataNotFoundException, InvalidRequestException {
+        if (entity == null || !RfqStatus.NEW.equals(entity.getStatus()) || Boolean.TRUE.equals(entity.getIsAccept())) {
+            throw new InvalidRequestException("Only unaccepted RFQ with NEW status can be accepted.");
+        }
+        if (procurement == null || StringUtils.isBlank(procurement.getEmployeeId())) {
+            throw new InvalidRequestException("Procurement employee is required.");
+        }
+
+        ZonedDateTime now = ZonedDateTime.now(DateUtil.getTimeZone());
         SlaConfigDto sla = slaConfigService.getSlaConfigById(SLA);
         entity.setSlaDate(slaConfigService.calculateSlaDate(sla, entity.getRequestedDate()));
         AppProperties.RfqPendingAcceptance acceptanceConfig = appProperties.getRfqPendingAcceptance();
@@ -1843,11 +1925,8 @@ public class RFQService {
         );
         entity.setStatus(RfqStatus.IN_PROGRESS);
         String currentProcurementId = entity.getProcurement() != null ? entity.getProcurement().getEmployeeId() : null;
-        if (!StringUtils.equals(currentProcurementId, userId)) {
-            UserEntity procurement = userRepository.findById(userId).get();
-            entity.setProcurement(procurement.getEmployeeEntity());
-        }
-        entity.setUpdatedBy(actor);
+        entity.setProcurement(procurement);
+        entity.setUpdatedBy(actorName);
         entity.setUpdatedDate(now);
         entity.setIsAccept(Boolean.TRUE);
         entity = requestPriceHeaderRepository.save(entity);
@@ -1857,25 +1936,25 @@ public class RFQService {
         Map<String, Object> detail = new LinkedHashMap<>();
         detail.put("beforeStatus", RfqStatus.NEW);
         detail.put("afterStatus", RfqStatus.IN_PROGRESS);
-        if (!StringUtils.equals(currentProcurementId, userId)) {
+        if (!StringUtils.equals(currentProcurementId, procurement.getEmployeeId())) {
             detail.put("beforeProcurement", currentProcurementId);
-            detail.put("afterProcurement", userId);
+            detail.put("afterProcurement", procurement.getEmployeeId());
         }
 
         activityHistoryService.record(
                 ActivityEntityType.RFQ,
                 entity.getId(),
-                userId,
-                ActivityActorType.USER,
+                actorId,
+                actorType,
                 ActivityAction.STATUS_CHANGE,
-                ActivitySource.API,
+                source,
                 "รับงานคำขอราคาเลขที่ " + entity.getId(),
                 detail
         );
 
-        sendAcceptedByProcurementNotificationToSales(entity, actor);
-
-        return mapToDto(entity);
+        if (notifySales) {
+            sendAcceptedByProcurementNotificationToSales(entity, actorName);
+        }
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -1982,6 +2061,10 @@ public class RFQService {
         if (requestedMoqChanged) {
             entity.setRequestedMoq(requestPriceHeaderMapper.mapRequestedMoqs(requestedMoqs));
         }
+        String additionalNote = StringUtils.trimToNull(request.getNote());
+        if (additionalNote != null) {
+            entity.setNote(appendRfqNote(entity.getNote(), additionalNote, actor, now));
+        }
         entity.setStatus(RfqStatus.SPECIAL_PRICE_REVIEW);
         entity.setUpdatedBy(actor);
         entity.setUpdatedDate(now);
@@ -1991,6 +2074,9 @@ public class RFQService {
         detail.put("targetPrices", targetPricesByTierId);
         detail.put("shippingMethodsByMoq", shippingMethodsByMoq);
         detail.put("requestedMoqs", requestedMoqs);
+        detail.put("noteText", additionalNote);
+        detail.put("noteTo", "PROCUREMENT");
+        detail.put("notes", parseRfqNotes(entity.getNote()));
 
         activityHistoryService.record(
                 ActivityEntityType.RFQ,
@@ -4589,6 +4675,40 @@ public class RFQService {
             }
         } catch (Exception exception) {
             log.warn("Cannot send accepted-by-procurement notification for rfq {}", entity.getId(), exception);
+        }
+    }
+
+    private void sendAutoAssignedNotificationToProcurement(RfqHeaderEntity entity) {
+        try {
+            EmployeeEntity procurementOwner = entity.getProcurement();
+            if (procurementOwner == null || StringUtils.isBlank(procurementOwner.getEmployeeId())) {
+                log.warn("No procurement owner found for auto-assigned rfq {}", entity.getId());
+                return;
+            }
+
+            Optional<UserEntity> userEntityOptional =
+                    userRepository.findByEmployeeEntity_EmployeeId(procurementOwner.getEmployeeId());
+            if (userEntityOptional.isEmpty() || StringUtils.isBlank(userEntityOptional.get().getLineUserId())) {
+                log.warn("No LINE-bound procurement owner found for auto-assigned rfq {}", entity.getId());
+                return;
+            }
+
+            Map<String, String> placeholders = new HashMap<>();
+            placeholders.put("altText", "ระบบรับงาน RFQ " + entity.getId() + " ให้คุณแล้ว");
+            placeholders.put("title", "ระบบรับงาน RFQ อัตโนมัติ");
+            placeholders.put(
+                    "detail",
+                    String.format(
+                            "ระบบได้มอบหมาย RFQ %s ให้คุณและรับงานทันทีแล้ว สถานะปัจจุบันคือกำลังดำเนินการ",
+                            StringUtils.defaultString(entity.getId(), "-")
+                    )
+            );
+            placeholders.put("detailUrl", buildRfqDetailUrl(entity.getId()));
+
+            JsonNode message = renderNotificationTemplate(placeholders);
+            lineMessageService.sendFlexMessage(userEntityOptional.get().getLineUserId(), message);
+        } catch (Exception exception) {
+            log.warn("Cannot send auto-assigned notification to procurement for rfq {}", entity.getId(), exception);
         }
     }
 

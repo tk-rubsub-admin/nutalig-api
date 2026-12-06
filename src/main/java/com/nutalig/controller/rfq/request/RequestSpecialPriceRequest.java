@@ -8,6 +8,7 @@ import java.util.List;
 @Data
 public class RequestSpecialPriceRequest {
     private List<TierTargetPriceRequest> tiers;
+    private String note;
 
     @Data
     public static class TierTargetPriceRequest {

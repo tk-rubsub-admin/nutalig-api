@@ -3,6 +3,7 @@ package com.nutalig.schedule;
 import com.nutalig.config.AppProperties;
 import com.nutalig.dto.RfqHeaderDto;
 import com.nutalig.service.RFQService;
+import com.nutalig.service.ScheduledJobExecutionService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.scheduling.annotation.Scheduled;
@@ -17,10 +18,12 @@ public class RfqPendingSupplierQuotedScheduler {
 
     private final AppProperties appProperties;
     private final RFQService rfqService;
+    private final ScheduledJobExecutionService executionService;
 
     @Scheduled(cron = "${app.rfq-pending-supplier-quoted.cron:0 1 10 * * *}", zone = "Asia/Bangkok")
     public void collectPendingSupplierQuotedRfqs() {
-        runPendingSupplierQuotedCollection();
+        executionService.execute("RFQ_PENDING_SUPPLIER_QUOTED", "RFQ", "SCHEDULED",
+                () -> runPendingSupplierQuotedCollection().size());
     }
 
     public List<RfqHeaderDto> runPendingSupplierQuotedCollection() {

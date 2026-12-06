@@ -39,6 +39,13 @@ public class SupplierCapabilityEntity extends AuditDateEntity {
     @JoinColumn(name = "product_family_code", referencedColumnName = "code", insertable = false, updatable = false)
     private ProductFamilyEntity productFamily;
 
+    @Column(name = "product_subtype1_code")
+    private String productSubtype1Code;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "product_subtype1_code", referencedColumnName = "code", insertable = false, updatable = false)
+    private ProductSubtype1Entity productSubtype1;
+
     @Column(name = "product_material_code")
     private String productMaterialCode;
 

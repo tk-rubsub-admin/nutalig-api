@@ -3,6 +3,7 @@ package com.nutalig.schedule;
 import com.nutalig.config.AppProperties;
 import com.nutalig.dto.RfqHeaderDto;
 import com.nutalig.service.RFQService;
+import com.nutalig.service.ScheduledJobExecutionService;
 import com.nutalig.utils.DateUtil;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -19,10 +20,12 @@ public class RfqPendingAcceptanceScheduler {
 
     private final AppProperties appProperties;
     private final RFQService rfqService;
+    private final ScheduledJobExecutionService executionService;
 
     @Scheduled(cron = "${app.rfq-pending-acceptance.cron:0 0 10 * * *}", zone = "Asia/Bangkok")
     public void collectPendingAcceptanceRfqs() {
-        runPendingAcceptanceCollection();
+        executionService.execute("RFQ_PENDING_ACCEPTANCE", "RFQ", "SCHEDULED",
+                () -> runPendingAcceptanceCollection().size());
     }
 
     public List<RfqHeaderDto> runPendingAcceptanceCollection() {

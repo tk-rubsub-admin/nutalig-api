@@ -14,6 +14,7 @@ public class AppProperties {
     private final Upload upload = new Upload();
     private final RfqPendingAcceptance rfqPendingAcceptance = new RfqPendingAcceptance();
     private final RfqPendingSupplierQuoted rfqPendingSupplierQuoted = new RfqPendingSupplierQuoted();
+    private final RfqAutoAssignment rfqAutoAssignment = new RfqAutoAssignment();
     private final ProductTaxonomy productTaxonomy = new ProductTaxonomy();
 
     @Getter
@@ -52,5 +53,13 @@ public class AppProperties {
     public static class RfqPendingSupplierQuoted {
         private boolean enabled = true;
         private String cron = "0 1 10 * * *";
+    }
+
+    @Getter
+    @Setter
+    public static class RfqAutoAssignment {
+        private boolean enabled = true;
+        private String cron = "0 0 9 * * *";
+        private int ageHours = 72;
     }
 }

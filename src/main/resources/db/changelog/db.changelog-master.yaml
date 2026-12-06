@@ -1,5 +1,9 @@
 databaseChangeLog:
   - include:
+      file: db/changelog/20261206-001-create-scheduled-job-execution.yaml
+  - include:
+      file: db/changelog/20261204-001-add-customer-feedback-survey.yaml
+  - include:
       file: db/changelog/20261202-002-add-openai-usage-dashboard-tables.yaml
   - include:
       file: db/changelog/20261202-001-rename-ai-prompt-log-to-openai-request-log.yaml
@@ -3228,3 +3232,5 @@ databaseChangeLog:
       file: db/changelog/20261126-004-rename-purchase-order-receipt-to-good-receipt.yaml
   - include:
       file: db/changelog/20261122-001-add-purchase-order-receive-permissions-to-warehouse-roles.yaml
+  - include:
+      file: db/changelog/20261205-001-add-supplier-capability-subtype1.yaml

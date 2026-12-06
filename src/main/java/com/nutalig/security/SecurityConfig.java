@@ -59,6 +59,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/v1/invoices/awaiting-validation").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v1/invoices/awaiting-validation/approve").permitAll()
                         .requestMatchers(HttpMethod.POST, "/v1/invoices/awaiting-validation/reject").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/v1/public/customer-feedback/**").permitAll()
+                        .requestMatchers(HttpMethod.POST, "/v1/public/customer-feedback/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/line-webhook").permitAll()
                 .anyRequest().authenticated())
                 .exceptionHandling(e -> e
