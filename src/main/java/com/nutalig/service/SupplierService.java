@@ -319,6 +319,70 @@ public class SupplierService {
     }
 
     @Transactional(readOnly = true)
+    public List<SupplierDto> suggestSuppliersByProduct(
+            String productFamilyCode,
+            String productSubtype1Code,
+            String productMaterialCode
+    ) throws InvalidRequestException {
+        String familyCode = StringUtils.trimToNull(productFamilyCode);
+        String subtype1Code = StringUtils.trimToNull(productSubtype1Code);
+        String materialCode = StringUtils.trimToNull(productMaterialCode);
+        if (familyCode == null) {
+            throw new InvalidRequestException("productFamily is required.");
+        }
+
+        Map<String, SupplierMatch> matches = new LinkedHashMap<>();
+        for (SupplierCapabilityEntity capability : supplierCapabilityRepository.findActiveByProductFamily(
+                familyCode, Status.ACTIVE, Status.ACTIVE)) {
+            SupplierEntity supplier = capability.getSupplier();
+            if (supplier == null || StringUtils.isBlank(supplier.getId())) {
+                continue;
+            }
+
+            int score = capabilityMatchScore(capability, subtype1Code, materialCode);
+            matches.merge(
+                    supplier.getId(),
+                    new SupplierMatch(supplier, score),
+                    (left, right) -> left.score() <= right.score() ? left : right
+            );
+        }
+
+        return matches.values().stream()
+                .sorted(Comparator.comparingInt(SupplierMatch::score)
+                        .thenComparing(match -> StringUtils.defaultString(match.supplier().getSupplierName()), String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(match -> StringUtils.defaultString(match.supplier().getId()), String.CASE_INSENSITIVE_ORDER))
+                .map(match -> buildSupplierDto(match.supplier()))
+                .toList();
+    }
+
+    private int capabilityMatchScore(
+            SupplierCapabilityEntity capability,
+            String productSubtype1Code,
+            String productMaterialCode
+    ) {
+        int score = 0;
+        if (StringUtils.equals(productSubtype1Code, capability.getProductSubtype1Code())) {
+            score += 0;
+        } else if (StringUtils.isBlank(capability.getProductSubtype1Code())) {
+            score += 1;
+        } else {
+            score += 4;
+        }
+
+        if (StringUtils.equals(productMaterialCode, capability.getProductMaterialCode())) {
+            score += 0;
+        } else if (StringUtils.isBlank(capability.getProductMaterialCode())) {
+            score += 1;
+        } else {
+            score += 4;
+        }
+        return score;
+    }
+
+    private record SupplierMatch(SupplierEntity supplier, int score) {
+    }
+
+    @Transactional(readOnly = true)
     public List<SupplierShippingDto> getSupplierShippings() {
         return supplierShippingRepository.findAllByActiveTrueOrderByShippingMethodAscIdAsc().stream()
                 .map(this::buildSupplierShippingDto)

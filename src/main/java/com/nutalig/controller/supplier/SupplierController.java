@@ -303,6 +303,22 @@ public class SupplierController {
         return new GeneralResponse<>(SUCCESS, response);
     }
 
+    @GetMapping("/v1/suppliers/suggest-suppliers")
+    public GeneralResponse<java.util.List<SupplierDto>> suggestSuppliersByProduct(
+            @RequestParam String productFamily,
+            @RequestParam(required = false) String subtype1,
+            @RequestParam(required = false) String material
+    ) throws InvalidRequestException {
+        log.info("=== Start suggest suppliers by product family {} subtype1 {} material {} ===",
+                productFamily, subtype1, material);
+
+        java.util.List<SupplierDto> response = supplierService.suggestSuppliersByProduct(
+                productFamily, subtype1, material);
+
+        log.info("=== End suggest suppliers by product size {} ===", response.size());
+        return new GeneralResponse<>(SUCCESS, response);
+    }
+
     @DeleteMapping("/v1/suppliers/{supplierId}/capabilities/families/{productFamilyCode}")
     public GeneralResponse<java.util.List<SupplierCapabilityDto>> deleteSupplierFamilyCapability(
             @PathVariable String supplierId,

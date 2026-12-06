@@ -19,6 +19,19 @@ public interface SupplierCapabilityRepository extends JpaRepository<SupplierCapa
             Status status
     );
 
+    @Query("""
+            select capability
+            from SupplierCapability capability
+            where capability.productFamilyCode = :productFamilyCode
+              and capability.status = :capabilityStatus
+              and capability.supplier.status = :supplierStatus
+            """)
+    List<SupplierCapabilityEntity> findActiveByProductFamily(
+            @Param("productFamilyCode") String productFamilyCode,
+            @Param("capabilityStatus") Status capabilityStatus,
+            @Param("supplierStatus") Status supplierStatus
+    );
+
     boolean existsBySupplier_IdAndProductFamilyCodeAndProductMaterialCodeIsNullAndStatus(
             String supplierId,
             String productFamilyCode,
