@@ -14,6 +14,7 @@ import java.time.Duration;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
+import java.util.Collections;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -38,10 +39,37 @@ public class BusinessDurationService {
         LocalDate startDate = start.toLocalDate();
         LocalDate endDate = end.toLocalDate();
         Set<LocalDate> holidays = resolveHolidayDates(startDate, endDate);
+        return calculateBusinessDurationMinutes(start, end, holidays);
+    }
+
+    /**
+     * Calculates business duration using a preloaded holiday set. This is useful
+     * when calculating the duration for multiple records in the same time range,
+     * so the holiday calendar is queried only once.
+     */
+    @Transactional(readOnly = true)
+    public long calculateBusinessDurationMinutes(
+            ZonedDateTime startDateTime,
+            ZonedDateTime endDateTime,
+            Set<LocalDate> holidays
+    ) {
+        if (startDateTime == null || endDateTime == null) {
+            return 0L;
+        }
+
+        ZonedDateTime start = startDateTime.withZoneSameInstant(DateUtil.getTimeZone());
+        ZonedDateTime end = endDateTime.withZoneSameInstant(DateUtil.getTimeZone());
+        if (end.isBefore(start) || end.isEqual(start)) {
+            return 0L;
+        }
+
+        LocalDate startDate = start.toLocalDate();
+        LocalDate endDate = end.toLocalDate();
+        Set<LocalDate> excludedHolidays = holidays == null ? Collections.emptySet() : holidays;
 
         long totalMinutes = 0L;
         for (LocalDate currentDate = startDate; !currentDate.isAfter(endDate); currentDate = currentDate.plusDays(1)) {
-            if (!isBusinessDay(currentDate) || holidays.contains(currentDate)) {
+            if (!isBusinessDay(currentDate) || excludedHolidays.contains(currentDate)) {
                 continue;
             }
 

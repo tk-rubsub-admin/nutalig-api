@@ -2,14 +2,17 @@ package com.nutalig.service;
 
 import com.nutalig.repository.CalendarEventRepository;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.ZonedDateTime;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
@@ -42,5 +45,27 @@ class BusinessDurationServiceTest {
         );
 
         assertEquals(expectedMinutes, minutes);
+    }
+
+    @Test
+    void excludesSaturdayAndSunday() {
+        long minutes = service.calculateBusinessDurationMinutes(
+                ZonedDateTime.parse("2026-10-09T09:00:00+07:00"),
+                ZonedDateTime.parse("2026-10-12T09:00:00+07:00"),
+                Set.of()
+        );
+
+        assertEquals(24 * 60, minutes);
+    }
+
+    @Test
+    void excludesConfiguredHoliday() {
+        long minutes = service.calculateBusinessDurationMinutes(
+                ZonedDateTime.parse("2026-10-05T09:00:00+07:00"),
+                ZonedDateTime.parse("2026-10-07T09:00:00+07:00"),
+                Set.of(LocalDate.of(2026, 10, 6))
+        );
+
+        assertEquals(24 * 60, minutes);
     }
 }

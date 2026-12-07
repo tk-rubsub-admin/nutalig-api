@@ -1845,16 +1845,37 @@ public class RFQService {
         AppProperties.RfqAutoAssignment config = appProperties.getRfqAutoAssignment();
         int ageHours = config == null || config.getAgeHours() <= 0 ? 72 : config.getAgeHours();
         ZonedDateTime now = ZonedDateTime.now(DateUtil.getTimeZone());
-        ZonedDateTime cutoff = now.minusHours(ageHours);
 
         List<RfqHeaderEntity> rfqs = requestPriceHeaderRepository.findAll(
                 Specification.where(statusEqual(RfqStatus.NEW))
-                        .and(isAcceptEqual(Boolean.FALSE))
-                        .and(requestedDateTimeLessThanOrEqualTo(cutoff)),
+                        .and(isAcceptEqual(Boolean.FALSE)),
                 Sort.by(Sort.Direction.ASC, "requestedDate").and(Sort.by(Sort.Direction.ASC, "id"))
         );
         if (rfqs.isEmpty()) {
-            log.info("RFQ auto assignment found no overdue NEW RFQs. cutoff={}", cutoff);
+            log.info("RFQ auto assignment found no unaccepted NEW RFQs.");
+            return 0;
+        }
+
+        ZonedDateTime earliestRequestedDate = rfqs.stream()
+                .map(RfqHeaderEntity::getRequestedDate)
+                .filter(Objects::nonNull)
+                .min(Comparator.naturalOrder())
+                .orElse(null);
+        Set<LocalDate> holidays = earliestRequestedDate == null
+                ? Set.of()
+                : businessDurationService.resolveHolidayDates(
+                        earliestRequestedDate.withZoneSameInstant(DateUtil.getTimeZone()).toLocalDate(),
+                        now.toLocalDate()
+                );
+        long requiredBusinessMinutes = Math.multiplyExact((long) ageHours, 60L);
+        List<RfqHeaderEntity> overdueRfqs = rfqs.stream()
+                .filter(entity -> entity.getRequestedDate() != null)
+                .filter(entity -> businessDurationService.calculateBusinessDurationMinutes(
+                        entity.getRequestedDate(), now, holidays) >= requiredBusinessMinutes)
+                .toList();
+        if (overdueRfqs.isEmpty()) {
+            log.info("RFQ auto assignment found no overdue NEW RFQs. requiredBusinessHours={}, candidateCount={}",
+                    ageHours, rfqs.size());
             return 0;
         }
 
@@ -1868,14 +1889,14 @@ public class RFQService {
                 .toList();
 
         if (procurementEmployees.isEmpty()) {
-            log.warn("RFQ auto assignment skipped because no active PROCUREMENT users were found. rfqCount={}", rfqs.size());
+            log.warn("RFQ auto assignment skipped because no active PROCUREMENT users were found. rfqCount={}", overdueRfqs.size());
             return 0;
         }
 
         Map<String, Integer> assignmentSummary = new LinkedHashMap<>();
         Map<String, List<String>> assignedRfqIdsByProcurement = new LinkedHashMap<>();
-        for (int index = 0; index < rfqs.size(); index++) {
-            RfqHeaderEntity entity = rfqs.get(index);
+        for (int index = 0; index < overdueRfqs.size(); index++) {
+            RfqHeaderEntity entity = overdueRfqs.get(index);
             EmployeeEntity procurement = procurementEmployees.get(index % procurementEmployees.size());
             acceptRfqInternal(entity, procurement, "SYSTEM", "ระบบอัตโนมัติ",
                     ActivityActorType.JOB, ActivitySource.BATCH, true);
@@ -1890,9 +1911,9 @@ public class RFQService {
                 log.info("RFQ auto assignment detail. procurementId={}, rfqCount={}, rfqIds={}",
                         procurementId, rfqIds.size(), rfqIds));
 
-        log.info("RFQ auto assignment completed. cutoff={}, eligible={}, assigned={}, assignmentSummary={}",
-                cutoff, rfqs.size(), rfqs.size(), assignmentSummary);
-        return rfqs.size();
+        log.info("RFQ auto assignment completed. requiredBusinessHours={}, candidateCount={}, eligible={}, assigned={}, assignmentSummary={}",
+                ageHours, rfqs.size(), overdueRfqs.size(), overdueRfqs.size(), assignmentSummary);
+        return overdueRfqs.size();
     }
 
     private void acceptRfqInternal(
