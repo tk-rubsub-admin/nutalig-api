@@ -5,6 +5,7 @@ import lombok.Data;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.util.List;
 
 @Data
 public class CreateInvoiceRequest {
@@ -22,5 +23,12 @@ public class CreateInvoiceRequest {
     private Integer installmentNo;
     private Integer installmentCount;
     private Long paymentScheduleId;
+    private List<Item> items;
     private QuotationCustomerSnapshotDto customerSnapshot;
+
+    @Data
+    public static class Item {
+        private Long salesOrderDetailId;
+        private BigDecimal quantity;
+    }
 }

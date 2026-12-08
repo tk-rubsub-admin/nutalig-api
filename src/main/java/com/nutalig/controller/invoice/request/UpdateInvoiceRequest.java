@@ -9,6 +9,7 @@ import java.util.List;
 
 @Data
 public class UpdateInvoiceRequest {
+    private LocalDate dueDate;
     private LocalDate deliveryDate;
     private String customerPaymentTerm;
     private QuotationCustomerSnapshotDto customerSnapshot;

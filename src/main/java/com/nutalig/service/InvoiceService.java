@@ -200,6 +200,35 @@ public class InvoiceService {
             }
         }
 
+        Map<Long, BigDecimal> requestedItemQuantities = new HashMap<>();
+        if (request.getItems() != null) {
+            boolean isLastInstallment = paymentSchedule != null
+                    && Objects.equals(paymentSchedule.getInstallmentNo(), salesOrder.getPaymentSchedules().size());
+            if (!isLastInstallment) {
+                throw new InvalidRequestException("Invoice item quantities can only be changed for the last installment.");
+            }
+
+            Set<Long> salesOrderDetailIds = new HashSet<>();
+            for (SalesOrderDetailEntity salesOrderItem : salesOrder.getItems()) {
+                if (salesOrderItem.getId() != null) {
+                    salesOrderDetailIds.add(salesOrderItem.getId());
+                }
+            }
+            for (CreateInvoiceRequest.Item itemRequest : request.getItems()) {
+                if (itemRequest == null || itemRequest.getSalesOrderDetailId() == null
+                        || itemRequest.getQuantity() == null
+                        || itemRequest.getQuantity().signum() <= 0) {
+                    throw new InvalidRequestException("Each invoice item requires a positive quantity.");
+                }
+                if (!salesOrderDetailIds.contains(itemRequest.getSalesOrderDetailId())) {
+                    throw new InvalidRequestException("One or more invoice items do not belong to this sales order.");
+                }
+                if (requestedItemQuantities.put(itemRequest.getSalesOrderDetailId(), itemRequest.getQuantity()) != null) {
+                    throw new InvalidRequestException("Duplicate sales order detail id " + itemRequest.getSalesOrderDetailId());
+                }
+            }
+        }
+
         int lineNo = 1;
         for (SalesOrderDetailEntity salesOrderItem : salesOrder.getItems()) {
             InvoiceDetailEntity detail = new InvoiceDetailEntity();
@@ -212,8 +241,12 @@ public class InvoiceService {
             detail.setSize(salesOrderItem.getSize());
             detail.setSpec(salesOrderItem.getSpec());
             detail.setUnitPrice(defaultIfNull(salesOrderItem.getUnitPrice()));
-            detail.setQuantity(defaultIfNull(salesOrderItem.getQuantity()));
-            detail.setAmount(defaultIfNull(salesOrderItem.getAmount()));
+            BigDecimal quantity = requestedItemQuantities.getOrDefault(
+                    salesOrderItem.getId(), defaultIfNull(salesOrderItem.getQuantity()));
+            detail.setQuantity(quantity);
+            detail.setAmount(requestedItemQuantities.containsKey(salesOrderItem.getId())
+                    ? detail.getUnitPrice().multiply(quantity).setScale(2, RoundingMode.HALF_UP)
+                    : defaultIfNull(salesOrderItem.getAmount()));
             detail.setImageUrl(salesOrderItem.getImageUrl());
             entity.addItem(detail);
         }
@@ -267,6 +300,7 @@ public class InvoiceService {
         ZonedDateTime now = ZonedDateTime.now(DateUtil.getTimeZone());
         boolean shouldCreateRequiredApproveRequest = false;
 
+        invoice.setDueDate(request.getDueDate());
         invoice.setDeliveryDate(nextDeliveryDate);
         if (request.getCustomerPaymentTerm() != null) {
             invoice.setCustomerPaymentTerm(resolveCustomerPaymentTerm(request.getCustomerPaymentTerm()));
@@ -1701,12 +1735,6 @@ public class InvoiceService {
             item.setQuantity(detail.getQuantity());
             item.setAmount(detail.getAmount());
             itemDocuments.add(item);
-        }
-
-        SystemConfigEntity rowCount = systemConfigService.getConfigEntity(REPORT_ROW, "INV");
-        int row = rowCount != null ? Integer.valueOf(rowCount.getNameTh()) : 4;
-        while (itemDocuments.size() < row) {
-            itemDocuments.add(new InvoiceItemDocumentDto());
         }
 
         return itemDocuments;

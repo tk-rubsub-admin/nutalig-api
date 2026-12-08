@@ -81,8 +81,8 @@
 	<field name="name" class="java.lang.String"/>
 	<field name="sku" class="java.lang.String"/>
 	<background splitType="Stretch"/>
-	<title height="240">
-		<element kind="frame" uuid="4edfd933-dd4a-4693-8074-f4ed474966ba" x="0" y="0" width="555" height="240" forecolor="#C0C0C0">
+	<title height="221">
+		<element kind="frame" uuid="4edfd933-dd4a-4693-8074-f4ed474966ba" x="0" y="0" width="555" height="221" forecolor="#C0C0C0">
 			<property name="com.jaspersoft.studio.unit.width" value="px"/>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 			<property name="com.jaspersoft.studio.unit.y" value="px"/>
@@ -96,8 +96,8 @@
 				</box>
 			</element>
 			<element kind="staticText" uuid="2dfa8a65-3dd4-4332-9e55-e08a63b932ac" mode="Opaque" x="0" y="58" width="555" height="41" backcolor="#C0C0C0" fontName="TH SarabunPSK" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
-				<text><![CDATA[ใบแจ้งหนี้ (ไม่ใช่ใบกำกับภาษี)
-INVOICE (Not TAX INVOICE)]]></text>
+				<text><![CDATA[ใบแจ้งหนี้ 
+INVOICE ]]></text>
 				<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				<property name="com.jaspersoft.studio.unit.x" value="px"/>
@@ -108,11 +108,10 @@ INVOICE (Not TAX INVOICE)]]></text>
 					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 				</box>
 			</element>
-			<element kind="textField" uuid="c972977e-8a97-40e4-a181-af582b2e44ca" x="0" y="179" width="555" height="61" fontName="TH SarabunPSK" fontSize="12.0">
+			<element kind="textField" uuid="c972977e-8a97-40e4-a181-af582b2e44ca" x="0" y="179" width="555" height="42" fontName="TH SarabunPSK" fontSize="12.0">
 				<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
 				<expression><![CDATA["ชื่อ, ที่อยู่ (ลูกค้า): " + $P{custName} +  " เลขประจำตัวผู้เสียภาษี " + $P{custTaxId} + "\n" + 
-"Name, Address: " + $P{custAddress} + "\n" +
-"TEL: " + $P{custMobileNo}]]></expression>
+"Name, Address: " + $P{custAddress}  +"                 TEL: " + $P{custMobileNo}]]></expression>
 				<property name="com.jaspersoft.studio.unit.x" value="px"/>
 				<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -199,7 +198,7 @@ INVOICE (Not TAX INVOICE)]]></text>
 			</element>
 			<element kind="textField" uuid="6c36f520-7ebd-4657-9466-fed1afc3b2df" x="390" y="159" width="165" height="20" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true">
 				<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
-				<expression><![CDATA["กำหนดส่งสินค้า: " + $P{deliveryDate}]]></expression>
+				<expression><![CDATA["กำหนดส่งสินค้า: " + (($P{deliveryDate} == null || $P{deliveryDate}.isEmpty()) ? " " : $P{deliveryDate})]]></expression>
 				<property name="com.jaspersoft.studio.unit.x" value="px"/>
 				<box topPadding="3" leftPadding="5">
 					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
@@ -395,7 +394,7 @@ INVOICE (Not TAX INVOICE)]]></text>
 						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 					</box>
 				</element>
-				<element kind="textField" uuid="bc99101f-6f81-4dce-8f69-96cf652b115a" stretchType="ContainerHeight" x="405" y="0" width="54" height="60" fontName="TH SarabunPSK" fontSize="12.0" pattern="#,##0.00000;(#,##0.00000)" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+				<element kind="textField" uuid="bc99101f-6f81-4dce-8f69-96cf652b115a" stretchType="ContainerHeight" x="405" y="0" width="54" height="60" fontName="TH SarabunPSK" fontSize="12.0" pattern="#,##0.00;(#,##0.00)" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
 					<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
 					<expression><![CDATA[$F{price}]]></expression>
 					<property name="com.jaspersoft.studio.unit.x" value="px"/>
