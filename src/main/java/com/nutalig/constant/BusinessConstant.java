@@ -19,6 +19,10 @@ public class BusinessConstant {
         public static final String DEPOSIT_RECEIPT_PREFIX = "NTL-DR";
         public static final String RECEIPT_TAX_PREFIX = "NTL-RT";
         public static final String DEPOSIT_RECEIPT_TAX_PREFIX = "NTL-DRT";
+        public static final String TAX_INVOICE_PREFIX = "NTL-TIV";
+        public static final String BILLING_PREFIX = "NTL-BL";
+        public static final String DELIVERY_NOTE_PREFIX = "NTL-DLV";
+        public static final String DELIVERY_ORDER_PREFIX = "NTL-DLO";
 
     }
 

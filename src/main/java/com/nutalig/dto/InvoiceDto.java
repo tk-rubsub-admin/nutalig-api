@@ -16,6 +16,7 @@ import java.time.ZonedDateTime;
 @Data
 public class InvoiceDto {
     private String invoiceNo;
+    private String customerPurchaseOrderNo;
     private String salesOrderNo;
     private String quotationNo;
     private String docDate;

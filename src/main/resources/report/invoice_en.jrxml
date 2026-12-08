@@ -82,8 +82,8 @@
 	<field name="name" class="java.lang.String"/>
 	<field name="sku" class="java.lang.String"/>
 	<background splitType="Stretch"/>
-	<title height="220">
-		<element kind="frame" uuid="4edfd933-dd4a-4693-8074-f4ed474966ba" x="0" y="0" width="555" height="220" forecolor="#C0C0C0">
+	<title height="200">
+		<element kind="frame" uuid="4edfd933-dd4a-4693-8074-f4ed474966ba" x="0" y="0" width="555" height="200" forecolor="#C0C0C0">
 			<property name="com.jaspersoft.studio.unit.width" value="px"/>
 			<property name="com.jaspersoft.studio.unit.height" value="px"/>
 			<property name="com.jaspersoft.studio.unit.y" value="px"/>
@@ -102,7 +102,7 @@ Website: www.nutalig.com/ Facebook: nutalig/ IG nutalig]]></text>
 				</box>
 			</element>
 			<element kind="staticText" uuid="2dfa8a65-3dd4-4332-9e55-e08a63b932ac" mode="Opaque" x="0" y="58" width="555" height="22" backcolor="#C0C0C0" fontName="TH SarabunPSK" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
-				<text><![CDATA[INVOICE (Not TAX INVOICE)]]></text>
+				<text><![CDATA[INVOICE]]></text>
 				<property name="com.jaspersoft.studio.unit.height" value="px"/>
 				<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				<property name="com.jaspersoft.studio.unit.x" value="px"/>
@@ -113,11 +113,10 @@ Website: www.nutalig.com/ Facebook: nutalig/ IG nutalig]]></text>
 					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 				</box>
 			</element>
-			<element kind="textField" uuid="c972977e-8a97-40e4-a181-af582b2e44ca" x="0" y="160" width="555" height="60" fontName="TH SarabunPSK" fontSize="12.0">
+			<element kind="textField" uuid="c972977e-8a97-40e4-a181-af582b2e44ca" x="0" y="160" width="555" height="40" fontName="TH SarabunPSK" fontSize="12.0">
 				<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
 				<expression><![CDATA["Name: " + $P{custName} +  " Tax Identification " + $P{custTaxId} + "\n" + 
-"Address: " + $P{custAddress} + "\n" +
-"TEL: " + $P{custMobileNo}]]></expression>
+"Address: " + $P{custAddress} + "         TEL: " + $P{custMobileNo}]]></expression>
 				<property name="com.jaspersoft.studio.unit.x" value="px"/>
 				<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				<property name="com.jaspersoft.studio.unit.height" value="px"/>
@@ -205,7 +204,7 @@ Website: www.nutalig.com/ Facebook: nutalig/ IG nutalig]]></text>
 			</element>
 			<element kind="textField" uuid="6c36f520-7ebd-4657-9466-fed1afc3b2df" x="390" y="140" width="165" height="20" fontName="TH SarabunPSK" fontSize="12.0">
 				<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
-				<expression><![CDATA["Delivered Date: " + $P{deliveryDate}]]></expression>
+				<expression><![CDATA["Delivery Date: " + (($P{deliveryDate} == null || $P{deliveryDate}.isEmpty()) ? " " : $P{deliveryDate})]]></expression>
 				<property name="com.jaspersoft.studio.unit.x" value="px"/>
 				<box topPadding="3" leftPadding="5">
 					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>

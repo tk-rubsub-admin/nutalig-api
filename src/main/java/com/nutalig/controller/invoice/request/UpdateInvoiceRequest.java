@@ -14,6 +14,7 @@ public class UpdateInvoiceRequest {
     private String customerPaymentTerm;
     private QuotationCustomerSnapshotDto customerSnapshot;
     private String remark;
+    private String customerPurchaseOrderNo;
     private List<Item> items;
 
     @Data

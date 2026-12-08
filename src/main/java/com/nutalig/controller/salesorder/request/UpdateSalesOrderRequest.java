@@ -26,6 +26,7 @@ public class UpdateSalesOrderRequest {
     private LocalDate paymentScheduleDate;
     private String paymentTerm;
     private String quotationNo;
+    private String customerPurchaseOrderNo;
     private String remark;
     private String shipping;
     private QuotationCustomerSnapshotDto customerSnapshot;

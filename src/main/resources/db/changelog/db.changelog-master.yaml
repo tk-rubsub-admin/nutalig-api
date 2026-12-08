@@ -1,5 +1,9 @@
 databaseChangeLog:
   - include:
+      file: db/changelog/20261208-002-add-customer-purchase-order-no.yaml
+  - include:
+      file: db/changelog/20261208-001-create-billing-tables.yaml
+  - include:
       file: db/changelog/20261206-001-create-scheduled-job-execution.yaml
   - include:
       file: db/changelog/20261204-001-add-customer-feedback-survey.yaml

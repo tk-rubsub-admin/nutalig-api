@@ -139,6 +139,7 @@ public class SalesOrderService {
         SalesOrderEntity entity = new SalesOrderEntity();
         entity.setSalesOrderNo(salesOrderNo);
         entity.setQuotationNo(request.getQuotationNo());
+        entity.setCustomerPurchaseOrderNo(StringUtils.trimToNull(request.getCustomerPurchaseOrderNo()));
         entity.setDocDate(request.getDocDate() == null ? today : request.getDocDate());
         entity.setExpireDate(request.getExpireDate() == null ? today.plusDays(7) : request.getExpireDate());
         entity.setDeliveryDate(request.getDeliveryDate());
@@ -285,6 +286,9 @@ public class SalesOrderService {
         }
         if (request.getQuotationNo() != null) {
             entity.setQuotationNo(StringUtils.trimToNull(request.getQuotationNo()));
+        }
+        if (request.getCustomerPurchaseOrderNo() != null) {
+            entity.setCustomerPurchaseOrderNo(StringUtils.trimToNull(request.getCustomerPurchaseOrderNo()));
         }
         if (request.getRemark() != null) {
             entity.setRemark(request.getRemark());
@@ -1543,6 +1547,7 @@ public class SalesOrderService {
         dto.setUpdatedBy(userMapper.toDto(entity.getUpdatedBy()));
         dto.setRevNo(entity.getRevNo());
         dto.setQuotationNo(entity.getQuotationNo());
+        dto.setCustomerPurchaseOrderNo(entity.getCustomerPurchaseOrderNo());
 
         List<SalesOrderAttachmentDto> attachments = new ArrayList<>();
         for (SalesOrderAttachmentEntity attachment : entity.getAttachments()) {

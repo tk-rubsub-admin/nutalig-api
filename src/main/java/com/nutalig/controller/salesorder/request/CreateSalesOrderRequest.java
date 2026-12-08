@@ -34,5 +34,6 @@ public class CreateSalesOrderRequest {
     private String remark;
     private String shipping;
     private String quotationNo;
+    private String customerPurchaseOrderNo;
     private List<CreateSalesOrderDetailRequest> items;
 }

@@ -203,6 +203,9 @@ public class SalesOrderEntity extends AuditDateEntity {
     @Column(name = "quotation_no", length = 50)
     private String quotationNo;
 
+    @Column(name = "customer_purchase_order_no", length = 100)
+    private String customerPurchaseOrderNo;
+
     @OneToMany(mappedBy = "salesOrder", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("sortOrder asc, id asc")
     @ToString.Exclude

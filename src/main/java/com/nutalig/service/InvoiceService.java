@@ -135,6 +135,7 @@ public class InvoiceService {
         entity.setInvoiceNo(generateInvoiceNo());
         entity.setSalesOrder(salesOrder);
         entity.setQuotationNo(resolveQuotationNo(salesOrder.getSalesOrderNo()));
+        entity.setCustomerPurchaseOrderNo(StringUtils.defaultIfBlank(request.getCustomerPurchaseOrderNo(), salesOrder.getCustomerPurchaseOrderNo()));
         entity.setDocDate(docDate);
         entity.setDueDate(dueDate);
         entity.setDeliveryDate(request.getDeliveryDate());
@@ -195,9 +196,7 @@ public class InvoiceService {
                 entity.setVat(expectedVat);
                 entity.setGrandTotal(expected);
                 entity.setOutstandingTotal(expected);
-            } else if (defaultIfNull(entity.getGrandTotal()).compareTo(defaultIfNull(paymentSchedule.getExpectedAmount())) > 0) {
-                throw new InvalidRequestException("Invoice amount exceeds payment schedule amount");
-            }
+            } 
         }
 
         Map<Long, BigDecimal> requestedItemQuantities = new HashMap<>();
@@ -330,6 +329,9 @@ public class InvoiceService {
         }
         if (request.getRemark() != null) {
             invoice.setRemark(StringUtils.trimToNull(request.getRemark()));
+        }
+        if (request.getCustomerPurchaseOrderNo() != null) {
+            invoice.setCustomerPurchaseOrderNo(StringUtils.trimToNull(request.getCustomerPurchaseOrderNo()));
         }
         if (request.getItems() != null) {
             Map<Long, UpdateInvoiceRequest.Item> requestedItems = new HashMap<>();
@@ -1518,6 +1520,7 @@ public class InvoiceService {
         dto.setInvoiceNo(entity.getInvoiceNo());
         dto.setSalesOrderNo(entity.getSalesOrder() != null ? entity.getSalesOrder().getSalesOrderNo() : null);
         dto.setQuotationNo(entity.getQuotationNo());
+        dto.setCustomerPurchaseOrderNo(entity.getCustomerPurchaseOrderNo());
         dto.setDocDate(entity.getDocDate() != null ? entity.getDocDate().format(DateUtil.DD_MM_YY) : null);
         dto.setDueDate(entity.getDueDate() != null ? entity.getDueDate().format(DateUtil.DD_MM_YY) : null);
         dto.setDeliveryDate(entity.getDeliveryDate() != null ? entity.getDeliveryDate().format(DateUtil.DD_MM_YY) : null);

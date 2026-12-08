@@ -60,4 +60,5 @@ public class SalesOrderDto {
     private ZonedDateTime urgentRejectedDate;
     private String urgentRejectReason;
     private String quotationNo;
+    private String customerPurchaseOrderNo;
 }

@@ -14,6 +14,7 @@ public class CreateInvoiceRequest {
     private LocalDate dueDate;
     private LocalDate deliveryDate;
     private String remark;
+    private String customerPurchaseOrderNo;
     private BigDecimal subTotal;
     private BigDecimal discount;
     private BigDecimal amount;
