@@ -196,7 +196,7 @@ public class InvoiceService {
                 entity.setVat(expectedVat);
                 entity.setGrandTotal(expected);
                 entity.setOutstandingTotal(expected);
-            } 
+            }
         }
 
         Map<Long, BigDecimal> requestedItemQuantities = new HashMap<>();

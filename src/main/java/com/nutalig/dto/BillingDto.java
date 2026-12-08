@@ -1,0 +1,3 @@
+package com.nutalig.dto;
+import com.nutalig.constant.*; import lombok.Data; import java.math.BigDecimal; import java.util.List;
+@Data public class BillingDto { private String billingNo, customerId, billingProfileId, docDate, dueDate, status, currency, paymentTermCode, paymentTermNameSnapshot, billingCondition, remark, cancelReason, customerNameSnapshot, customerTaxIdSnapshot, customerBranchCodeSnapshot, customerBranchNameSnapshot, customerAddressSnapshot, customerContactSnapshot, customerPhoneSnapshot, billingNameSnapshot, billingAddressSnapshot; private CustomerDto customer; private CustomerBillingProfileDto billingProfile; private List<BillingInvoiceDto> invoices; private BigDecimal subtotal, discount, amount, vatRate, vat, grandTotal, paidTotal, outstandingTotal; }

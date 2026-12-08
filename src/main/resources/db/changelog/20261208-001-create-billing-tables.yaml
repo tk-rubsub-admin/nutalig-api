@@ -1,0 +1,35 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261208-001-create-billing-tables
+      author: codex
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              CREATE TABLE IF NOT EXISTS billing (
+                billing_no VARCHAR(50) NOT NULL, customer_id VARCHAR(50) NOT NULL, billing_profile_id BIGINT NULL,
+                doc_date DATE NOT NULL, due_date DATE NULL, status VARCHAR(20) NOT NULL, currency VARCHAR(10) NULL,
+                payment_term_code VARCHAR(100) NULL, payment_term_name_snapshot VARCHAR(255) NULL, billing_condition TEXT NULL,
+                subtotal DECIMAL(18,5) NULL, discount DECIMAL(18,5) NULL, amount DECIMAL(18,5) NULL, vat_rate DECIMAL(6,4) NULL,
+                vat DECIMAL(18,5) NULL, grand_total DECIMAL(18,5) NULL, paid_total DECIMAL(18,5) NULL, outstanding_total DECIMAL(18,5) NULL,
+                customer_name_snapshot VARCHAR(255) NULL, customer_tax_id_snapshot VARCHAR(50) NULL, customer_branch_code_snapshot VARCHAR(50) NULL,
+                customer_branch_name_snapshot VARCHAR(255) NULL, customer_address_snapshot VARCHAR(2000) NULL, customer_contact_snapshot VARCHAR(255) NULL,
+                customer_phone_snapshot VARCHAR(100) NULL, billing_name_snapshot VARCHAR(255) NULL, billing_address_snapshot VARCHAR(2000) NULL,
+                remark VARCHAR(2000) NULL, cancel_reason VARCHAR(2000) NULL, cancelled_by VARCHAR(50) NULL, cancelled_date DATETIME(6) NULL,
+                issued_by VARCHAR(50) NULL, issued_date DATETIME(6) NULL, created_by VARCHAR(50) NULL, updated_by VARCHAR(50) NULL,
+                created_date DATETIME(6) NULL, updated_date DATETIME(6) NULL, PRIMARY KEY (billing_no),
+                KEY idx_billing_customer_date (customer_id,doc_date), KEY idx_billing_status_date (status,doc_date), KEY idx_billing_due_date (due_date,status),
+                CONSTRAINT fk_billing_customer FOREIGN KEY (customer_id) REFERENCES customer(id),
+                CONSTRAINT fk_billing_profile FOREIGN KEY (billing_profile_id) REFERENCES customer_billing_profile(id),
+                CONSTRAINT fk_billing_issued_by FOREIGN KEY (issued_by) REFERENCES user(id),
+                CONSTRAINT fk_billing_created_by FOREIGN KEY (created_by) REFERENCES user(id),
+                CONSTRAINT fk_billing_updated_by FOREIGN KEY (updated_by) REFERENCES user(id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+              CREATE TABLE IF NOT EXISTS billing_invoice (
+                id BIGINT NOT NULL AUTO_INCREMENT, billing_no VARCHAR(50) NOT NULL, invoice_no VARCHAR(50) NOT NULL,
+                invoice_doc_date_snapshot DATE NULL, invoice_due_date_snapshot DATE NULL, invoice_installment_no_snapshot INT NULL, invoice_installment_count_snapshot INT NULL,
+                invoice_subtotal_snapshot DECIMAL(18,5) NULL, invoice_discount_snapshot DECIMAL(18,5) NULL, invoice_amount_snapshot DECIMAL(18,5) NULL,
+                invoice_vat_snapshot DECIMAL(18,5) NULL, invoice_grand_total_snapshot DECIMAL(18,5) NULL, invoice_paid_total_snapshot DECIMAL(18,5) NULL, invoice_outstanding_total_snapshot DECIMAL(18,5) NULL,
+                created_date DATETIME(6) NULL, updated_date DATETIME(6) NULL, PRIMARY KEY(id), UNIQUE KEY uk_billing_invoice(billing_no,invoice_no), KEY idx_billing_invoice_invoice(invoice_no),
+                CONSTRAINT fk_billing_invoice_billing FOREIGN KEY (billing_no) REFERENCES billing(billing_no), CONSTRAINT fk_billing_invoice_invoice FOREIGN KEY (invoice_no) REFERENCES invoice(invoice_no)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
