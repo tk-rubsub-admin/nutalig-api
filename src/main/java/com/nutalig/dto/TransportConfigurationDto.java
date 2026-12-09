@@ -12,6 +12,7 @@ public class TransportConfigurationDto {
     private Boolean enabled;
     private String baseUrl;
     private String market;
+    private String settingsJson;
     private boolean apiKeyConfigured;
     private boolean apiSecretConfigured;
     private boolean webhookSecretConfigured;

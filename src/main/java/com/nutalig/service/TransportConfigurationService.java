@@ -1,5 +1,7 @@
 package com.nutalig.service;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import com.nutalig.constant.TransportProvider;
 import com.nutalig.controller.transport.request.CreateTransportConfigurationRequest;
 import com.nutalig.controller.transport.request.UpdateTransportConfigurationRequest;
@@ -31,6 +33,7 @@ public class TransportConfigurationService {
     private final TransportConfigurationRepository repository;
     private final TransportSecretCryptoService crypto;
     private final RestClient restClient;
+    private final ObjectMapper objectMapper;
 
     @Transactional(readOnly = true)
     public List<TransportConfigurationDto> list() {
@@ -55,6 +58,9 @@ public class TransportConfigurationService {
         entity.setEnabled(Boolean.TRUE.equals(request.getEnabled()));
         entity.setBaseUrl(request.getBaseUrl().trim());
         entity.setMarket(StringUtils.trimToNull(request.getMarket()));
+        if (request.getSettingsJson() != null) {
+            entity.setSettingsJson(normalizeSettingsJson(request.getSettingsJson()));
+        }
         entity.setEncryptedApiKey(crypto.encrypt(request.getApiKey()));
         entity.setEncryptedApiSecret(crypto.encrypt(request.getApiSecret()));
         entity.setEncryptedWebhookSecret(crypto.encrypt(request.getWebhookSecret()));
@@ -130,6 +136,17 @@ public class TransportConfigurationService {
         return secret;
     }
 
+    private String normalizeSettingsJson(String settingsJson) throws InvalidRequestException {
+        String value = StringUtils.trimToNull(settingsJson);
+        if (value == null) return null;
+        try {
+            objectMapper.readTree(value);
+            return value;
+        } catch (JsonProcessingException exception) {
+            throw new InvalidRequestException("settingsJson must be valid JSON.");
+        }
+    }
+
     private String hmacSha256Hex(String value, String secret) {
         try {
             Mac mac = Mac.getInstance("HmacSHA256");
@@ -170,6 +187,9 @@ public class TransportConfigurationService {
         entity.setEnabled(request.getEnabled() == null ? entity.getEnabled() : request.getEnabled());
         entity.setBaseUrl(request.getBaseUrl().trim());
         entity.setMarket(StringUtils.trimToNull(request.getMarket()));
+        if (request.getSettingsJson() != null) {
+            entity.setSettingsJson(normalizeSettingsJson(request.getSettingsJson()));
+        }
         if (Boolean.TRUE.equals(request.getClearApiKey())) entity.setEncryptedApiKey(null);
         else if (StringUtils.isNotBlank(request.getApiKey())) entity.setEncryptedApiKey(crypto.encrypt(request.getApiKey()));
         if (Boolean.TRUE.equals(request.getClearApiSecret())) entity.setEncryptedApiSecret(null);
@@ -194,7 +214,8 @@ public class TransportConfigurationService {
         TransportConfigurationDto dto = new TransportConfigurationDto();
         dto.setId(entity.getId()); dto.setProvider(entity.getProvider()); dto.setAccountCode(entity.getAccountCode());
         dto.setEnabled(entity.getEnabled()); dto.setBaseUrl(entity.getBaseUrl());
-        dto.setMarket(entity.getMarket()); dto.setApiKeyConfigured(StringUtils.isNotBlank(entity.getEncryptedApiKey()));
+        dto.setMarket(entity.getMarket()); dto.setSettingsJson(entity.getSettingsJson());
+        dto.setApiKeyConfigured(StringUtils.isNotBlank(entity.getEncryptedApiKey()));
         dto.setApiSecretConfigured(StringUtils.isNotBlank(entity.getEncryptedApiSecret()));
         dto.setWebhookSecretConfigured(StringUtils.isNotBlank(entity.getEncryptedWebhookSecret()));
         dto.setLastTestedAt(entity.getLastTestedAt()); dto.setLastTestStatus(entity.getLastTestStatus());

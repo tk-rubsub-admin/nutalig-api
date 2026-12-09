@@ -18,6 +18,8 @@ databaseChangeLog:
   - include:
       file: db/changelog/20261130-005-rename-transport-configuration-table.yaml
   - include:
+      file: db/changelog/20261209-001-add-transport-configuration-settings.yaml
+  - include:
       file: db/changelog/20261130-001-add-transport-booking-and-quote.yaml
   - include:
       file: db/changelog/20261127-002-restore-good-receipt-warehouse-location.yaml

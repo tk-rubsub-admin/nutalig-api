@@ -12,6 +12,7 @@ public class CreateTransportConfigurationRequest {
     private Boolean enabled = false;
     @NotBlank private String baseUrl;
     private String market;
+    private String settingsJson;
     private String apiKey;
     private String apiSecret;
     private String webhookSecret;

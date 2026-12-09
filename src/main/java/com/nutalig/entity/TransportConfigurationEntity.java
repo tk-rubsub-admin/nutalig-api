@@ -30,6 +30,8 @@ public class TransportConfigurationEntity extends AuditDateEntity {
     private String encryptedApiSecret;
     @Column(name = "encrypted_webhook_secret", columnDefinition = "LONGTEXT")
     private String encryptedWebhookSecret;
+    @Column(name = "settings_json", columnDefinition = "LONGTEXT")
+    private String settingsJson;
     @Column(name = "encryption_version", nullable = false, length = 20)
     private String encryptionVersion = "v1";
     @Column(name = "last_tested_at")

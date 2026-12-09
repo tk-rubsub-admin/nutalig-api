@@ -1,0 +1,20 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261209-001-add-transport-configuration-settings
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: transport_configuration
+        - not:
+            - columnExists:
+                tableName: transport_configuration
+                columnName: settings_json
+      changes:
+        - addColumn:
+            tableName: transport_configuration
+            columns:
+              - column:
+                  name: settings_json
+                  type: LONGTEXT
+                  remarks: Provider-specific non-secret transport configuration in JSON format

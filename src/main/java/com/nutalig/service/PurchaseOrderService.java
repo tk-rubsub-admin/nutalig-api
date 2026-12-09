@@ -702,11 +702,11 @@ public class PurchaseOrderService {
             replacePurchaseOrderItems(entity, request.getItems());
         }
 
-        recalculateTotals(entity);
-        purchaseOrderPaymentService.validateAndRecalculateAfterOrderTotalChange(entity);
-        if (paymentTermChanged) {
-            purchaseOrderPaymentScheduleService.replaceSchedulesForPaymentTerm(entity);
-        }
+//        recalculateTotals(entity);
+//        purchaseOrderPaymentService.validateAndRecalculateAfterOrderTotalChange(entity);
+//        if (paymentTermChanged) {
+//            purchaseOrderPaymentScheduleService.replaceSchedulesForPaymentTerm(entity);
+//        }
         entity.setRevNo(defaultRevNo(oldRevNo) + 1);
         entity.setUpdatedBy(user);
         entity.setUpdatedDate(now(DateUtil.getTimeZone()));

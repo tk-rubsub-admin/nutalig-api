@@ -9,6 +9,7 @@ public class UpdateTransportConfigurationRequest {
     private Boolean enabled;
     @NotBlank private String baseUrl;
     private String market;
+    private String settingsJson;
     private String apiKey;
     private String apiSecret;
     private String webhookSecret;
