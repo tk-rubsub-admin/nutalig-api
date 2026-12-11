@@ -108,7 +108,13 @@ public class PurchaseOrderPaymentService {
                 attachments,
                 true
         );
-        validateCommittedLimit(purchaseOrder, schedule, request.getAmount(), null, instruction);
+        validateCommittedLimit(
+                purchaseOrder,
+                schedule,
+                request.getAmount().setScale(4, RoundingMode.HALF_UP),
+                null,
+                instruction
+        );
         BigDecimal exchangeRate = resolvePaymentExchangeRate(purchaseOrder, request.getExchangeRate());
         validateAmountThbMatchesExchangeRate(request.getAmount(), request.getAmountThb(), exchangeRate);
 
@@ -256,7 +262,13 @@ public class PurchaseOrderPaymentService {
                 request.getAmount(), request.getPaymentMethod(), request.getChequeBank(),
                 request.getChequeNo(), request.getChequeDate(), attachments, false
         );
-        validateCommittedLimit(purchaseOrder, schedule, request.getAmount(), paymentId, instruction);
+        validateCommittedLimit(
+                purchaseOrder,
+                schedule,
+                request.getAmount().setScale(4, RoundingMode.HALF_UP),
+                paymentId,
+                instruction
+        );
         BigDecimal exchangeRate = resolvePaymentExchangeRate(purchaseOrder, request.getExchangeRate());
         validateAmountThbMatchesExchangeRate(request.getAmount(), request.getAmountThb(), exchangeRate);
 
