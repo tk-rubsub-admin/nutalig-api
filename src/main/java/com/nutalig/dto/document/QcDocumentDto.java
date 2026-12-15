@@ -9,6 +9,7 @@ import java.util.List;
 public class QcDocumentDto {
     private InputStream logo;
     private String receiveDate;
+    private String qcDocNo;
     private String trackingNo;
     private String poNo;
     private String goodReceiptNo;
@@ -19,6 +20,7 @@ public class QcDocumentDto {
     private String qcTeam;
     private String qcType;
     private List<QcItem> qcItems;
+    private List<DefectType> qcDefectTypes;
     private List<PackingItem> packingItems;
 
     @Data
@@ -28,6 +30,12 @@ public class QcDocumentDto {
         private String qcDefectQty;
         private String qcDefectType;
         private String qcRemainingQty;
+    }
+
+    @Data
+    public static class DefectType {
+        private String code;
+        private String label;
     }
 
     @Data

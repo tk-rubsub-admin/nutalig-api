@@ -3,6 +3,7 @@ package com.nutalig.controller.auth;
 import com.nutalig.controller.auth.request.LineLoginRequest;
 import com.nutalig.controller.auth.request.LineRegisterRequest;
 import com.nutalig.controller.auth.request.LoginRequest;
+import com.nutalig.controller.auth.request.TemporaryLoginRequest;
 import com.nutalig.controller.auth.response.LineAuthorizeUrlResponse;
 import com.nutalig.controller.auth.response.LineLoginResponse;
 import com.nutalig.controller.auth.response.LineRegisterResponse;
@@ -12,6 +13,7 @@ import com.nutalig.exception.DataNotFoundException;
 import com.nutalig.exception.InvalidRequestException;
 import com.nutalig.service.LineAuthService;
 import com.nutalig.service.UserProfileService;
+import com.nutalig.service.TemporaryCredentialService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -30,6 +32,7 @@ public class AuthController {
 
     private final UserProfileService userProfileService;
     private final LineAuthService lineAuthService;
+    private final TemporaryCredentialService temporaryCredentialService;
 //    private final OneTimeTokenService oneTimeTokenService;
 
     @PostMapping("/v1/login")
@@ -49,6 +52,13 @@ public class AuthController {
             throws InvalidRequestException, DataNotFoundException {
         LineLoginResponse response = lineAuthService.login(request);
         return new GeneralResponse<>(SUCCESS, response);
+    }
+
+    @PostMapping("/v1/auth/temporary/login")
+    public GeneralResponse<LineLoginResponse> loginWithTemporaryCredential(
+            @Valid @RequestBody TemporaryLoginRequest request)
+            throws InvalidRequestException, DataNotFoundException {
+        return new GeneralResponse<>(SUCCESS, temporaryCredentialService.login(request));
     }
 
     @GetMapping("/v1/auth/line/login/url")

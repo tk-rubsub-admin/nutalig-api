@@ -4,10 +4,14 @@ import com.nutalig.constant.*;
 import com.nutalig.controller.purchaseorder.request.CreateQcInspectionRequest;
 import com.nutalig.controller.purchaseorder.request.QcInspectionItemRequest;
 import com.nutalig.controller.purchaseorder.request.QcIssueCaseRequest;
+import com.nutalig.controller.request.DocumentRequest;
 import com.nutalig.dto.QcAvailableItemDto;
 import com.nutalig.dto.QcInspectionDto;
 import com.nutalig.dto.QcInspectionItemDto;
 import com.nutalig.dto.QcIssueCaseDto;
+import com.nutalig.dto.SystemConfigDto;
+import com.nutalig.dto.document.DownloadDocumentDto;
+import com.nutalig.dto.document.QcDocumentDto;
 import com.nutalig.entity.*;
 import com.nutalig.exception.DataNotFoundException;
 import com.nutalig.exception.InvalidRequestException;
@@ -17,7 +21,9 @@ import com.nutalig.repository.QcInspectionRepository;
 import com.nutalig.repository.QcIssueCaseRepository;
 import com.nutalig.repository.UserRepository;
 import com.nutalig.utils.EmployeeDisplayNameUtil;
+import com.nutalig.utils.DateUtil;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.data.domain.Page;
@@ -31,6 +37,7 @@ import java.math.RoundingMode;
 import java.time.ZonedDateTime;
 import java.util.*;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class QcInspectionService {
@@ -40,6 +47,8 @@ public class QcInspectionService {
     private final PurchaseOrderDeliveryRepository deliveryRepository;
     private final GeneratedIdSequenceService generatedIdSequenceService;
     private final UserRepository userRepository;
+    private final ReportService reportService;
+    private final SystemConfigService systemConfigService;
 
     @Transactional
     public QcInspectionDto create(Long deliveryId, CreateQcInspectionRequest request, String userId)
@@ -47,7 +56,7 @@ public class QcInspectionService {
         PurchaseOrderDeliveryEntity delivery = findDelivery(deliveryId);
         GoodReceiptEntity receipt = findReceiptForDelivery(request.getReceiptNo(), deliveryId);
         QcInspectionEntity entity = new QcInspectionEntity();
-        entity.setInspectionNo(generatedIdSequenceService.getNextIdWithDay(
+        entity.setInspectionNo(generatedIdSequenceService.getNextIdWithMonth(
                 BusinessConstant.DocumentPrefix.QC_INSPECTION_PREFIX, 4));
         entity.setDelivery(delivery);
         entity.setReceipt(receipt);
@@ -202,6 +211,35 @@ public class QcInspectionService {
         return toIssueDto(issueRepository.save(entity));
     }
 
+    @Transactional(readOnly = true)
+    public DownloadDocumentDto getQcDocumentById(Long id, DocumentRequest documentRequest) throws Exception {
+        log.info("Get qc document by {}", id);
+
+        QcInspectionEntity entity = find(id);
+        String fileName = entity.getInspectionNo();
+        Object document = reportService.getQcDocument(
+                buildQcDocumentDto(entity),
+                documentRequest.getFormat(),
+                documentRequest.getLang());
+        if (documentRequest.getFormat() == ExportFileFormat.PDF) {
+            byte[] bytes = (byte[]) document;
+            return new DownloadDocumentDto(fileName, documentRequest.getFormat(), List.of(
+                    new DownloadDocumentDto.FileItem(
+                            fileName + ".pdf", Base64.getEncoder().encodeToString(bytes), "application/pdf")));
+        }
+        if (documentRequest.getFormat() == ExportFileFormat.JPG) {
+            List<byte[]> pages = (List<byte[]>) document;
+            List<DownloadDocumentDto.FileItem> files = new ArrayList<>();
+            for (int i = 0; i < pages.size(); i++) {
+                String pageFileName = fileName + "_page_" + (i + 1) + ".jpg";
+                files.add(new DownloadDocumentDto.FileItem(
+                        pageFileName, Base64.getEncoder().encodeToString(pages.get(i)), "image/jpeg"));
+            }
+            return new DownloadDocumentDto(fileName, documentRequest.getFormat(), files);
+        }
+        return null;
+    }
+
     private void applyIssue(QcIssueCaseEntity e, QcIssueCaseRequest r) throws InvalidRequestException {
         e.setIssueType(r.getIssueType());
         e.setCause(r.getCause());
@@ -321,6 +359,94 @@ public class QcInspectionService {
 
     private QcInspectionEntity find(Long id) throws DataNotFoundException {
         return inspectionRepository.findById(id).orElseThrow(() -> new DataNotFoundException("QC inspection not found."));
+    }
+
+    private QcDocumentDto buildQcDocumentDto(QcInspectionEntity entity) {
+        QcDocumentDto dto = new QcDocumentDto();
+        GoodReceiptEntity receipt = entity.getReceipt();
+        PurchaseOrderDeliveryEntity delivery = entity.getDelivery();
+        PurchaseOrderEntity purchaseOrder = delivery == null ? null : delivery.getPurchaseOrder();
+        SalesOrderEntity salesOrder = purchaseOrder == null ? null : purchaseOrder.getSalesOrder();
+
+        dto.setQcDocNo(entity.getInspectionNo());
+        dto.setReceiveDate(receipt == null || receipt.getReceivedDate() == null
+                ? null : receipt.getReceivedDate().format(DateUtil.DD_MM_YY));
+        dto.setTrackingNo(delivery == null ? null : delivery.getTrackingNumber());
+        dto.setPoNo(purchaseOrder == null ? null : purchaseOrder.getPurchaseOrderNo());
+        dto.setGoodReceiptNo(receipt == null ? null : receipt.getReceiptNo());
+        dto.setSoNo(salesOrder == null ? null : salesOrder.getSalesOrderNo());
+        dto.setQuotationNo(salesOrder == null ? null : salesOrder.getQuotationNo());
+        dto.setCustomerName(salesOrder == null ? null : firstNonBlank(
+                salesOrder.getCustomerNameSnapshot(),
+                salesOrder.getCustomer() == null ? null : salesOrder.getCustomer().getCustomerName()));
+        dto.setSalesName(salesOrder == null || salesOrder.getSales() == null
+                ? null : EmployeeDisplayNameUtil.format(salesOrder.getSales()));
+        dto.setQcTeam(qcLeadName(entity.getQcLeadUserId()));
+    dto.setQcType(entity.getInspectionType() == null ? null : entity.getInspectionType().name());
+
+        List<QcDocumentDto.DefectType> defectTypes = systemConfigService
+                .getSystemConfigByGroupCode(SystemConstant.QC_DEFECT_TYPE).stream()
+                .filter(config -> config.getCode() != null)
+                .map(config -> {
+                    QcDocumentDto.DefectType defectType = new QcDocumentDto.DefectType();
+                    defectType.setCode(config.getCode());
+                    defectType.setLabel(firstNonBlank(config.getNameTh(), config.getNameEn(), config.getCode()));
+                    return defectType;
+                })
+                .toList();
+        dto.setQcItems(entity.getItems() == null ? List.of() : entity.getItems().stream()
+                .map(item -> toQcDocumentItem(item))
+                .toList());
+        dto.setQcDefectTypes(defectTypes);
+        dto.setPackingItems(delivery == null || delivery.getDetails() == null ? List.of()
+                : delivery.getDetails().stream().map(this::toPackingDocumentItem).toList());
+        return dto;
+    }
+
+    private QcDocumentDto.QcItem toQcDocumentItem(QcInspectionItemEntity item) {
+        QcDocumentDto.QcItem dto = new QcDocumentDto.QcItem();
+        dto.setQcProduct(item.getComponentNameSnapshot());
+        return dto;
+    }
+
+    private QcDocumentDto.PackingItem toPackingDocumentItem(PurchaseOrderDeliveryDetailEntity item) {
+        QcDocumentDto.PackingItem dto = new QcDocumentDto.PackingItem();
+        dto.setPackingProduct(item.getComponentNameSnapshot());
+        return dto;
+    }
+
+    private String qcLeadName(Long userId) {
+        if (userId == null) return null;
+        UserEntity user = userRepository.findById(String.valueOf(userId)).orElse(null);
+        if (user == null) return null;
+        String employeeName = user.getEmployeeEntity() == null ? null
+                : EmployeeDisplayNameUtil.format(user.getEmployeeEntity());
+        return firstNonBlank(employeeName, user.getDisplayName(), user.getUsername());
+    }
+
+    private String joinDimensions(BigDecimal length, BigDecimal width, BigDecimal height) {
+        if (length == null && width == null && height == null) return null;
+        return formatDocumentNumber(length) + " x " + formatDocumentNumber(width) + " x "
+                + formatDocumentNumber(height);
+    }
+
+    private BigDecimal defaultDecimal(BigDecimal value) {
+        return value == null ? BigDecimal.ZERO : value;
+    }
+
+    private BigDecimal firstNonNull(BigDecimal first, BigDecimal second) {
+        return first != null ? first : second;
+    }
+
+    private String formatDocumentNumber(BigDecimal value) {
+        return value == null ? null : value.stripTrailingZeros().toPlainString();
+    }
+
+    private String firstNonBlank(String... values) {
+        for (String value : values) {
+            if (value != null && !value.isBlank()) return value;
+        }
+        return null;
     }
 
     private String blankToNull(String value) {

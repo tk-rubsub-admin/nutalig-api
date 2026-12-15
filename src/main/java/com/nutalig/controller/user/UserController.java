@@ -6,6 +6,7 @@ import com.nutalig.controller.request.DateTimeRangeModelRequest;
 import com.nutalig.controller.response.GeneralResponse;
 import com.nutalig.controller.user.request.CreateMyCalendarEventRequest;
 import com.nutalig.controller.user.request.CreateUserRequest;
+import com.nutalig.controller.user.request.CreateTemporaryCredentialRequest;
 import com.nutalig.controller.user.request.UpdateMyCalendarEventRequest;
 import com.nutalig.controller.user.request.CreateUserTodoRequest;
 import com.nutalig.dto.CalendarEventDto;
@@ -13,6 +14,7 @@ import com.nutalig.dto.RolePermissionDto;
 import com.nutalig.dto.UserDto;
 import com.nutalig.dto.UserRoleDto;
 import com.nutalig.dto.UserTodoDto;
+import com.nutalig.dto.TemporaryCredentialDto;
 import com.nutalig.service.CalendarEventService;
 import com.nutalig.exception.DataNotFoundException;
 import com.nutalig.exception.InvalidRequestException;
@@ -21,11 +23,13 @@ import com.nutalig.service.PermissionService;
 import com.nutalig.service.UserProfileService;
 import com.nutalig.service.UserService;
 import com.nutalig.service.UserTodoService;
+import com.nutalig.service.TemporaryCredentialService;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.core.Authentication;
 import org.springframework.web.bind.annotation.*;
+import jakarta.validation.Valid;
 
 import java.util.List;
 import java.util.Map;
@@ -43,6 +47,33 @@ public class UserController {
     private final PermissionService permissionService;
     private final UserTodoService userTodoService;
     private final CalendarEventService calendarEventService;
+    private final TemporaryCredentialService temporaryCredentialService;
+
+    @PostMapping("/v1/admin/temporary-credentials")
+    @PreAuthorize("hasAnyAuthority('ROLE_SUPER_ADMIN','ROLE_ADMIN')")
+    public GeneralResponse<TemporaryCredentialDto> createTemporaryCredential(
+            @Valid @RequestBody CreateTemporaryCredentialRequest request,
+            Authentication authentication) throws InvalidRequestException, DataNotFoundException {
+        UserDto actor = (UserDto) authentication.getPrincipal();
+        return new GeneralResponse<>(SUCCESS,
+                temporaryCredentialService.create(request, actor.getId()));
+    }
+
+    @DeleteMapping("/v1/admin/temporary-credentials/{id}")
+    @PreAuthorize("hasAnyAuthority('ROLE_SUPER_ADMIN','ROLE_ADMIN')")
+    public GeneralResponse<Void> revokeTemporaryCredential(@PathVariable Long id)
+            throws DataNotFoundException {
+        temporaryCredentialService.revoke(id);
+        return new GeneralResponse<>(SUCCESS);
+    }
+
+    @DeleteMapping("/v1/admin/temporary-credentials/by-username/{username}")
+    @PreAuthorize("hasAnyAuthority('ROLE_SUPER_ADMIN','ROLE_ADMIN')")
+    public GeneralResponse<Void> revokeTemporaryCredentialByUsername(@PathVariable String username)
+            throws DataNotFoundException {
+        temporaryCredentialService.revokeByUsername(username);
+        return new GeneralResponse<>(SUCCESS);
+    }
 
     @PostMapping("/v1/users")
     @PreAuthorize("hasAuthority('PERM_USER_MANAGE')")

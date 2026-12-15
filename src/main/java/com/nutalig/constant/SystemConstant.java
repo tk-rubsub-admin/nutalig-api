@@ -31,6 +31,7 @@ public enum SystemConstant {
     PURCHASE_ORDER,
     PURCHASE_ORDER_CREATE_VERSION,
     PURCHASE_ORDER_PROOF_TYPE,
+    QC_DEFECT_TYPE,
     TEAM,
     VAT,
     UNIT

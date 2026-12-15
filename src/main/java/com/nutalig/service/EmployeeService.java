@@ -9,6 +9,7 @@ import com.nutalig.controller.employee.response.SearchEmployeeResponse;
 import com.nutalig.controller.request.PageableRequest;
 import com.nutalig.controller.response.Pagination;
 import com.nutalig.dto.EmployeeDto;
+import com.nutalig.dto.TemporaryLoginSummaryDto;
 import com.nutalig.entity.EmployeeEntity;
 import com.nutalig.entity.SystemConfigEntity;
 import com.nutalig.entity.UserEntity;
@@ -19,6 +20,7 @@ import com.nutalig.mapper.UserMapper;
 import com.nutalig.repository.EmployeeProcurementMappingRepository;
 import com.nutalig.repository.EmployeeRepository;
 import com.nutalig.repository.SystemConfigRepository;
+import com.nutalig.repository.TemporaryUserCredentialRepository;
 import com.nutalig.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
@@ -47,6 +49,7 @@ public class EmployeeService {
     private final EmployeeMapper employeeMapper;
     private final UserMapper userMapper;
     private final UserRepository userRepository;
+    private final TemporaryUserCredentialRepository temporaryUserCredentialRepository;
 
     @Transactional
     public EmployeeDto createEmployee(CreateEmployeeRequest request) throws InvalidRequestException {
@@ -132,12 +135,21 @@ public class EmployeeService {
                             dto.setIsLineConnected(StringUtils.isNotBlank(user.getLineUserId()));
                             dto.setUserId(user.getId());
                             dto.setUserDto(userMapper.toDto(user));
+                            temporaryUserCredentialRepository
+                                    .findFirstByUser_IdAndEnabledTrueAndRevokedAtIsNullOrderByExpiresAtDesc(user.getId())
+                                    .ifPresent(credential -> {
+                                        TemporaryLoginSummaryDto tempLogin = new TemporaryLoginSummaryDto();
+                                        tempLogin.setUsername(credential.getUsername());
+                                        tempLogin.setExpiresAt(credential.getExpiresAt());
+                                        dto.setTempLogin(tempLogin);
+                                    });
                         },
                         () -> {
                             dto.setHasUser(Boolean.FALSE);
                             dto.setIsLineConnected(Boolean.FALSE);
                             dto.setUserId(null);
                             dto.setUserDto(null);
+                            dto.setTempLogin(null);
                         }
                 );
         return dto;

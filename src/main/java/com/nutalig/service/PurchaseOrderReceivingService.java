@@ -121,8 +121,9 @@ public class PurchaseOrderReceivingService {
     public List<QcWaitingItemDto> listQcWaitingItems() {
         List<QcWaitingItemDto> result = new ArrayList<>();
         receiptRepository.findByScheduledQcDateIsNotNullAndStatusOrderByScheduledQcDateAscCreatedDateAsc(
-                        GoodReceiptStatus.CONFIRMED)
-                .forEach(receipt -> receipt.getDetails().forEach(detail -> {
+                        GoodReceiptStatus.CONFIRMED).forEach(receipt -> {
+            List<QcWaitingItemDto.Detail> waitingDetails = new ArrayList<>();
+            receipt.getDetails().forEach(detail -> {
                     BigDecimal allocated = qcInspectionRepository.sumActiveInspectedQuantity(detail.getId(), null);
                     BigDecimal received = detail.getReceivedQuantity() == null
                             ? BigDecimal.ZERO : detail.getReceivedQuantity();
@@ -130,23 +131,41 @@ public class PurchaseOrderReceivingService {
                     BigDecimal available = received.subtract(activeAllocated).max(BigDecimal.ZERO);
                     if (available.signum() <= 0) return;
 
-                    QcWaitingItemDto item = new QcWaitingItemDto();
-                    item.setScheduledQcDate(receipt.getScheduledQcDate());
-                    item.setReceiptNo(receipt.getReceiptNo());
-                    item.setPurchaseOrderNo(receipt.getPurchaseOrder().getPurchaseOrderNo());
-                    item.setDeliveryId(receipt.getDelivery().getId());
-                    item.setDeliveryNo(receipt.getDelivery().getDeliveryNo());
-                    item.setGoodReceiptDetailId(detail.getId());
-                    item.setDeliveryDetailId(detail.getDeliveryDetail().getId());
-                    item.setProductName(detail.getDeliveryDetail().getProductNameSnapshot());
-                    item.setComponentName(detail.getDeliveryDetail().getComponentNameSnapshot());
-                    item.setLotNo(detail.getLotNo());
-                    item.setReceivedQuantity(received);
-                    item.setAllocatedQuantity(activeAllocated);
-                    item.setAvailableQuantity(available);
-                    item.setQcStatus(activeAllocated.signum() == 0 ? "WAITING_QC" : "IN_PROGRESS");
-                    result.add(item);
-                }));
+                    QcWaitingItemDto.Detail waitingDetail = new QcWaitingItemDto.Detail();
+                    waitingDetail.setGoodReceiptDetailId(detail.getId());
+                    waitingDetail.setDeliveryDetailId(detail.getDeliveryDetail().getId());
+                    waitingDetail.setProductName(detail.getDeliveryDetail().getProductNameSnapshot());
+                    waitingDetail.setComponentName(detail.getDeliveryDetail().getComponentNameSnapshot());
+                    waitingDetail.setLotNo(detail.getLotNo());
+                    waitingDetail.setReceivedQuantity(received);
+                    waitingDetail.setAllocatedQuantity(activeAllocated);
+                    waitingDetail.setAvailableQuantity(available);
+                    waitingDetails.add(waitingDetail);
+                });
+            if (waitingDetails.isEmpty()) return;
+
+            QcWaitingItemDto item = new QcWaitingItemDto();
+            item.setScheduledQcDate(receipt.getScheduledQcDate());
+            item.setReceiptNo(receipt.getReceiptNo());
+            item.setPurchaseOrderNo(receipt.getPurchaseOrder().getPurchaseOrderNo());
+            item.setDeliveryId(receipt.getDelivery().getId());
+            item.setDeliveryNo(receipt.getDelivery().getDeliveryNo());
+            item.setProductName(waitingDetails.stream().map(QcWaitingItemDto.Detail::getProductName)
+                    .filter(StringUtils::isNotBlank).distinct().collect(Collectors.joining(", ")));
+            item.setComponentName(waitingDetails.stream().map(QcWaitingItemDto.Detail::getComponentName)
+                    .filter(StringUtils::isNotBlank).distinct().collect(Collectors.joining(", ")));
+            item.setLotNo(waitingDetails.stream().map(QcWaitingItemDto.Detail::getLotNo)
+                    .filter(StringUtils::isNotBlank).distinct().collect(Collectors.joining(", ")));
+            item.setReceivedQuantity(waitingDetails.stream().map(QcWaitingItemDto.Detail::getReceivedQuantity)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add));
+            item.setAllocatedQuantity(waitingDetails.stream().map(QcWaitingItemDto.Detail::getAllocatedQuantity)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add));
+            item.setAvailableQuantity(waitingDetails.stream().map(QcWaitingItemDto.Detail::getAvailableQuantity)
+                    .reduce(BigDecimal.ZERO, BigDecimal::add));
+            item.setQcStatus(item.getAllocatedQuantity().signum() == 0 ? "WAITING_QC" : "IN_PROGRESS");
+            item.setDetails(waitingDetails);
+            result.add(item);
+        });
         return result;
     }
 

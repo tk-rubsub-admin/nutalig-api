@@ -20,5 +20,6 @@ public class EmployeeDto {
     private Boolean isLineConnected;
     private String userId;
     private UserDto userDto;
+    private TemporaryLoginSummaryDto tempLogin;
 
 }

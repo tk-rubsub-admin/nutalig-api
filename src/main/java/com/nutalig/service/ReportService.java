@@ -252,6 +252,7 @@ public class ReportService {
         Map<String, Object> parameters = new HashMap<>();
 
         parameters.put("logo", dto.getLogo() != null ? dto.getLogo() : loadResource(NUTALIG_LOGO));
+        parameters.put("qcDocNo", dto.getQcDocNo());
         parameters.put("receiveDate", dto.getReceiveDate());
         parameters.put("trackingNo", dto.getTrackingNo());
         parameters.put("poNo", dto.getPoNo());
@@ -264,6 +265,11 @@ public class ReportService {
         parameters.put("qcType", dto.getQcType());
         parameters.put("packingDataSource", new JRBeanCollectionDataSource(
                 dto.getPackingItems() == null ? List.of() : dto.getPackingItems()));
+        List<QcDocumentDto.DefectType> defectTypes = dto.getQcDefectTypes() == null
+                ? List.of() : dto.getQcDefectTypes();
+        int splitIndex = Math.min(3, defectTypes.size());
+        parameters.put("qcDefectTypesLeft", new ArrayList<>(defectTypes.subList(0, splitIndex)));
+        parameters.put("qcDefectTypesRight", new ArrayList<>(defectTypes.subList(splitIndex, defectTypes.size())));
 
         JasperPrint jasperPrint = buildJasperPrint(
                 QC_DOC_TEMPLATE,

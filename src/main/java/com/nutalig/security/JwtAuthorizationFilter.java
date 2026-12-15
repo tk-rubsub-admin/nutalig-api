@@ -32,6 +32,7 @@ public class JwtAuthorizationFilter extends OncePerRequestFilter {
     private static final List<String> WHITELIST = List.of(
             "/v1/login",
             "/v1/auth/line/login",
+            "/v1/auth/temporary/login",
             "/v1/auth/line/register",
             "/v1/auth/line/login/url",
             "/v1/auth/line/register/validate",
