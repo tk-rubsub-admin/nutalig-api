@@ -10,6 +10,8 @@ import lombok.ToString;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.Objects;
+import java.util.LinkedHashSet;
+import java.util.Set;
 
 @Getter
 @Setter
@@ -59,6 +61,9 @@ public class SalesOrderPaymentScheduleEntity extends AuditDateEntity {
 
     @Column(name = "due_date")
     private LocalDate dueDate;
+
+    @OneToMany(mappedBy = "paymentSchedule", cascade = CascadeType.ALL, orphanRemoval = true)
+    private Set<SalesOrderPaymentScheduleDetailEntity> itemAllocations = new LinkedHashSet<>();
 
     @Override
     public boolean equals(Object o) {

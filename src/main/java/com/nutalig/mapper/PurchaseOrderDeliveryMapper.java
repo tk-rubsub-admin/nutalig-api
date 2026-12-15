@@ -84,6 +84,7 @@ public final class PurchaseOrderDeliveryMapper {
                     receiptDto.setDeliveryNo(delivery.getDeliveryNo());
                     receiptDto.setWarehouseId(receipt.getWarehouseId());
                     receiptDto.setReceivedDate(receipt.getReceivedDate());
+                    receiptDto.setScheduledQcDate(receipt.getScheduledQcDate());
                     receiptDto.setReceivedBy(toUserDto(receipt.getReceivedBy()));
                     receiptDto.setStatus(receipt.getStatus());
                     receiptDto.setRemark(receipt.getRemark());

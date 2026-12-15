@@ -35,4 +35,7 @@ public interface GoodReceiptRepository extends JpaRepository<GoodReceiptEntity, 
 
     Optional<GoodReceiptEntity> findByReceiptNoAndPurchaseOrder_PurchaseOrderNo(
             String receiptNo, String purchaseOrderNo);
+
+    List<GoodReceiptEntity> findByScheduledQcDateIsNotNullAndStatusOrderByScheduledQcDateAscCreatedDateAsc(
+            GoodReceiptStatus status);
 }

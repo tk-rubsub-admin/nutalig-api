@@ -1,0 +1,59 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261211-002-create-qc-inspection
+      author: codex
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              CREATE TABLE IF NOT EXISTS qc_inspection (
+                id BIGINT NOT NULL AUTO_INCREMENT,
+                inspection_no VARCHAR(100) NOT NULL,
+                delivery_id BIGINT NOT NULL,
+                receipt_no VARCHAR(50) DEFAULT NULL,
+                inspection_date DATE NOT NULL,
+                qc_lead_user_id BIGINT DEFAULT NULL,
+                inspection_type VARCHAR(20) NOT NULL,
+                reinspection_of_id BIGINT DEFAULT NULL,
+                status VARCHAR(20) NOT NULL,
+                result_status VARCHAR(30) DEFAULT NULL,
+                summary VARCHAR(2000) DEFAULT NULL,
+                remark VARCHAR(2000) DEFAULT NULL,
+                submitted_by VARCHAR(100) DEFAULT NULL,
+                submitted_date DATETIME(6) DEFAULT NULL,
+                confirmed_by VARCHAR(100) DEFAULT NULL,
+                confirmed_date DATETIME(6) DEFAULT NULL,
+                created_by VARCHAR(100) DEFAULT NULL,
+                updated_by VARCHAR(100) DEFAULT NULL,
+                created_date DATETIME(6) DEFAULT NULL,
+                updated_date DATETIME(6) DEFAULT NULL,
+                PRIMARY KEY (id), UNIQUE KEY uk_qc_inspection_no (inspection_no),
+                KEY idx_qc_inspection_delivery (delivery_id, inspection_date),
+                KEY idx_qc_inspection_status (delivery_id, status),
+                CONSTRAINT fk_qc_inspection_delivery FOREIGN KEY (delivery_id) REFERENCES purchase_order_delivery(id),
+                CONSTRAINT fk_qc_inspection_receipt FOREIGN KEY (receipt_no) REFERENCES good_receipt(receipt_no),
+                CONSTRAINT fk_qc_inspection_reinspection FOREIGN KEY (reinspection_of_id) REFERENCES qc_inspection(id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+              CREATE TABLE IF NOT EXISTS qc_inspection_item (
+                id BIGINT NOT NULL AUTO_INCREMENT, inspection_id BIGINT NOT NULL, delivery_detail_id BIGINT NOT NULL,
+                purchase_order_detail_id BIGINT DEFAULT NULL, product_name_snapshot VARCHAR(255), component_name_snapshot VARCHAR(255),
+                lot_no VARCHAR(100), quantity_received_snapshot DECIMAL(18,5), inspected_quantity DECIMAL(18,5) NOT NULL,
+                pass_quantity DECIMAL(18,5) NOT NULL, ng_quantity DECIMAL(18,5) NOT NULL, hold_quantity DECIMAL(18,5) NOT NULL,
+                lost_quantity DECIMAL(18,5) NOT NULL, usable_quantity DECIMAL(18,5) NOT NULL, defect_percentage DECIMAL(9,4),
+                unit_price DECIMAL(18,4), currency VARCHAR(10), damage_amount DECIMAL(18,4), qc_result VARCHAR(30) NOT NULL,
+                remark VARCHAR(1000), PRIMARY KEY(id), KEY idx_qc_inspection_item_inspection(inspection_id),
+                KEY idx_qc_inspection_item_delivery_detail(delivery_detail_id),
+                CONSTRAINT fk_qc_item_inspection FOREIGN KEY (inspection_id) REFERENCES qc_inspection(id),
+                CONSTRAINT fk_qc_item_delivery_detail FOREIGN KEY (delivery_detail_id) REFERENCES purchase_order_delivery_detail(id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+              CREATE TABLE IF NOT EXISTS qc_issue_case (
+                id BIGINT NOT NULL AUTO_INCREMENT, inspection_item_id BIGINT NOT NULL, issue_type VARCHAR(100), cause VARCHAR(2000),
+                claim_required BOOLEAN NOT NULL DEFAULT FALSE, claim_quantity DECIMAL(18,5), unit_price_snapshot DECIMAL(18,4),
+                damage_amount DECIMAL(18,4), resolution VARCHAR(2000), claim_status VARCHAR(30) NOT NULL DEFAULT 'NOT_REQUIRED',
+                supplier_notified_date DATE, supplier_response VARCHAR(2000), closed_date DATE, remark VARCHAR(1000),
+                created_date DATETIME(6) DEFAULT NULL, updated_date DATETIME(6) DEFAULT NULL, PRIMARY KEY(id),
+                KEY idx_qc_issue_item(inspection_item_id), KEY idx_qc_issue_status(claim_status),
+                CONSTRAINT fk_qc_issue_item FOREIGN KEY (inspection_item_id) REFERENCES qc_inspection_item(id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;

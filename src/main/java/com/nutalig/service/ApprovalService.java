@@ -1179,21 +1179,29 @@ public class ApprovalService {
 
     private String buildDetailUrl(ApprovalRequestEntity request) throws InvalidRequestException {
         String frontendBaseUrl = buildFrontendBaseUrl();
-        if (request.getRequestType() == ApprovalRequestType.URGENT_RFQ || request.getRequestType() == ApprovalRequestType.RFQ_CUSTOMER_TRANSFER) {
+        if (request.getRequestType() == ApprovalRequestType.URGENT_RFQ) {
+            UriComponentsBuilder builder = UriComponentsBuilder.fromUriString(frontendBaseUrl)
+                    .path("/price-inquiry/" + request.getReferenceId());
+            return builder.queryParam("openUrgentApproval", "1").build().toUriString();
+        }
+        if (request.getRequestType() == ApprovalRequestType.RFQ_CUSTOMER_TRANSFER) {
             return UriComponentsBuilder.fromUriString(frontendBaseUrl)
-                    .path("/price-inquiry/" + request.getReferenceId())
+                    .path("/rfq/" + request.getReferenceId())
+                    .queryParam("openCustomerTransferApproval", "1")
                     .build()
                     .toUriString();
         }
         if (request.getRequestType() == ApprovalRequestType.URGENT_READY_PO) {
             return UriComponentsBuilder.fromUriString(frontendBaseUrl)
                     .path("/sales-order/" + request.getReferenceId())
+                    .queryParam("openUrgentApproval", "1")
                     .build()
                     .toUriString();
         }
         if (request.getRequestType() == ApprovalRequestType.INVOICE_PAYMENT_TERM) {
             return UriComponentsBuilder.fromUriString(frontendBaseUrl)
                     .path("/invoice/" + request.getReferenceId())
+                    .queryParam("openPaymentTermApproval", "1")
                     .build()
                     .toUriString();
         }

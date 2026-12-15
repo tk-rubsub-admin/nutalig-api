@@ -175,6 +175,15 @@ public class PurchaseOrderController {
         return new GeneralResponse<>(SUCCESS, purchaseOrderReceivingService.getReceiveContext(id, deliveryId));
     }
 
+    @GetMapping("/{id}/deliveries/{deliveryId}")
+    @PreAuthorize("hasAnyAuthority('PERM_PURCHASE_ORDER_RECEIVE_VIEW', 'PERM_PURCHASE_ORDER_VIEW')")
+    public GeneralResponse<com.nutalig.dto.PurchaseOrderDeliveryDto> getDelivery(
+            @PathVariable("id") String id,
+            @PathVariable("deliveryId") Long deliveryId
+    ) throws DataNotFoundException, InvalidRequestException {
+        return new GeneralResponse<>(SUCCESS, purchaseOrderService.getDelivery(id, deliveryId));
+    }
+
     @PostMapping("/{id}/deliveries/{deliveryId}/details/{deliveryDetailId}/warehouse-receive")
     @PreAuthorize("hasAuthority('PERM_PURCHASE_ORDER_RECEIVE_CONFIRM')")
     public GeneralResponse<com.nutalig.dto.PurchaseOrderDeliveryDetailDto> receiveDeliveryDetail(

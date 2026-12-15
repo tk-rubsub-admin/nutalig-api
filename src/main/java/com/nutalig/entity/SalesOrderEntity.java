@@ -58,6 +58,10 @@ public class SalesOrderEntity extends AuditDateEntity {
     @ToString.Exclude
     private SystemConfigEntity paymentTerm;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "payment_plan_type", nullable = false, length = 20)
+    private SalesOrderPaymentPlanType paymentPlanType = SalesOrderPaymentPlanType.TERM;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "sales_id", referencedColumnName = "employee_id")
     @ToString.Exclude

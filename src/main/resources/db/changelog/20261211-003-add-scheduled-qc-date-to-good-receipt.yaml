@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261211-003-add-scheduled-qc-date-to-good-receipt
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - tableExists:
+            tableName: good_receipt
+        - not:
+            - columnExists:
+                tableName: good_receipt
+                columnName: scheduled_qc_date
+      changes:
+        - addColumn:
+            tableName: good_receipt
+            columns:
+              - column:
+                  name: scheduled_qc_date
+                  type: date

@@ -30,6 +30,7 @@ public class AuthErrorResponseWriter {
         response.getWriter().write(objectMapper.writeValueAsString(
                 GeneralResponse.builder()
                         .status(code)
+                        .errorCode(code)
                         .message(message)
                         .data(data)
                         .build()

@@ -31,4 +31,14 @@ public final class EmployeeDisplayNameUtil {
         }
         return StringUtils.isBlank(teamName) ? name : name + " (" + teamName + ")";
     }
+
+    public static String formatFullname(EmployeeEntity employee) {
+        if (employee == null) {
+            return null;
+        }
+        String fullName = StringUtils.trimToNull((StringUtils.defaultString(employee.getFirstNameTh()) + " "
+                + StringUtils.defaultString(employee.getLastNameTh())).trim());
+
+        return StringUtils.defaultIfBlank(fullName,  employee.getEmployeeId());
+    }
 }

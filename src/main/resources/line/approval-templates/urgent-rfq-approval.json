@@ -214,33 +214,6 @@
       "paddingAll": "20px",
       "contents": [
         {
-          "type": "box",
-          "layout": "horizontal",
-          "spacing": "sm",
-          "contents": [
-            {
-              "type": "button",
-              "style": "primary",
-              "color": "#16A34A",
-              "action": {
-                "type": "postback",
-                "label": "อนุมัติ",
-                "data": "${approvePostbackData}"
-              }
-            },
-            {
-              "type": "button",
-              "style": "primary",
-              "color": "#DC2626",
-              "action": {
-                "type": "postback",
-                "label": "ปฏิเสธ",
-                "data": "${rejectPostbackData}"
-              }
-            }
-          ]
-        },
-        {
           "type": "button",
           "style": "secondary",
           "action": {

@@ -20,9 +20,17 @@ public class TransportBookingEntity extends AuditDateEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "delivery_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "quote_request_id")
+    private TransportQuoteRequestEntity quoteRequest;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "delivery_id")
     private PurchaseOrderDeliveryEntity delivery;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "transport_configuration_id")
+    private TransportConfigurationEntity transportConfiguration;
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "quote_id")

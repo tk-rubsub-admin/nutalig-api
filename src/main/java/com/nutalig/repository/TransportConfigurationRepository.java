@@ -10,4 +10,5 @@ public interface TransportConfigurationRepository extends JpaRepository<Transpor
     List<TransportConfigurationEntity> findAllByOrderByProviderAscAccountCodeAsc();
     Optional<TransportConfigurationEntity> findByProviderAndAccountCode(
             TransportProvider provider, String accountCode);
+    List<TransportConfigurationEntity> findByEnabledTrueAndLastTestStatusOrderByProviderAscAccountCodeAsc(String lastTestStatus);
 }

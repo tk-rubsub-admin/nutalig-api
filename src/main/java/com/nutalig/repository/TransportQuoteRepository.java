@@ -7,4 +7,5 @@ import java.util.List;
 
 public interface TransportQuoteRepository extends JpaRepository<TransportQuoteEntity, Long> {
     List<TransportQuoteEntity> findByDelivery_IdOrderByCreatedDateDesc(Long deliveryId);
+    List<TransportQuoteEntity> findByQuoteRequest_IdOrderByQuotedAmountAsc(Long quoteRequestId);
 }

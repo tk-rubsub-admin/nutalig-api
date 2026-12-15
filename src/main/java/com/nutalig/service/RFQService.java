@@ -4969,15 +4969,7 @@ public class RFQService {
     }
 
     private JsonNode renderNotificationTemplate(Map<String, String> placeholders) throws Exception {
-        ClassPathResource resource = new ClassPathResource("line/notification.json");
-        try (InputStream inputStream = resource.getInputStream()) {
-            String template = new String(inputStream.readAllBytes(), StandardCharsets.UTF_8);
-            String rendered = template;
-            for (Map.Entry<String, String> entry : placeholders.entrySet()) {
-                rendered = rendered.replace("${" + entry.getKey() + "}", StringUtils.defaultString(entry.getValue()));
-            }
-            return objectMapper.readTree(rendered);
-        }
+        return lineMessageService.renderNotificationTemplate(placeholders);
     }
 
     private void sendRequestQuotationNotifications(RfqHeaderEntity entity) {

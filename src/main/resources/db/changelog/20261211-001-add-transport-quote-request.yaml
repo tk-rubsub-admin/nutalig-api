@@ -1,0 +1,64 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261211-001-add-transport-quote-request
+      author: codex
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - tableExists:
+                tableName: transport_quote_request
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              CREATE TABLE transport_quote_request (
+                  id BIGINT NOT NULL AUTO_INCREMENT,
+                  request_no VARCHAR(100) NOT NULL,
+                  source_type VARCHAR(30) NOT NULL,
+                  purchase_order_no VARCHAR(50) DEFAULT NULL,
+                  delivery_id BIGINT DEFAULT NULL,
+                  status VARCHAR(30) NOT NULL,
+                  pickup_address_json LONGTEXT DEFAULT NULL,
+                  dropoff_address_json LONGTEXT DEFAULT NULL,
+                  package_json LONGTEXT DEFAULT NULL,
+                  requested_pickup_at DATETIME(6) DEFAULT NULL,
+                  selected_quote_id BIGINT DEFAULT NULL,
+                  expires_at DATETIME(6) DEFAULT NULL,
+                  created_by VARCHAR(100) DEFAULT NULL,
+                  updated_by VARCHAR(100) DEFAULT NULL,
+                  created_date DATETIME(6) DEFAULT NULL,
+                  updated_date DATETIME(6) DEFAULT NULL,
+                  PRIMARY KEY (id),
+                  UNIQUE KEY uk_transport_quote_request_no (request_no),
+                  KEY idx_transport_quote_request_delivery (delivery_id, created_date),
+                  KEY idx_transport_quote_request_status (status, created_date),
+                  KEY idx_transport_quote_request_purchase_order (purchase_order_no),
+                  CONSTRAINT fk_transport_quote_request_delivery
+                    FOREIGN KEY (delivery_id) REFERENCES purchase_order_delivery (id)
+              ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_0900_ai_ci;
+
+              ALTER TABLE transport_quote
+                  MODIFY COLUMN delivery_id BIGINT DEFAULT NULL,
+                  ADD COLUMN quote_request_id BIGINT DEFAULT NULL,
+                  ADD COLUMN transport_configuration_id BIGINT DEFAULT NULL,
+                  ADD COLUMN error_code VARCHAR(100) DEFAULT NULL,
+                  ADD COLUMN error_message VARCHAR(1000) DEFAULT NULL,
+                  ADD COLUMN requested_at DATETIME(6) DEFAULT NULL,
+                  ADD COLUMN responded_at DATETIME(6) DEFAULT NULL,
+                  ADD KEY idx_transport_quote_request (quote_request_id),
+                  ADD KEY idx_transport_quote_configuration (transport_configuration_id),
+                  ADD CONSTRAINT fk_transport_quote_request
+                    FOREIGN KEY (quote_request_id) REFERENCES transport_quote_request (id),
+                  ADD CONSTRAINT fk_transport_quote_configuration
+                    FOREIGN KEY (transport_configuration_id) REFERENCES transport_configuration (id);
+
+              ALTER TABLE transport_booking
+                  ADD COLUMN quote_request_id BIGINT DEFAULT NULL,
+                  ADD COLUMN transport_configuration_id BIGINT DEFAULT NULL,
+                  MODIFY COLUMN delivery_id BIGINT DEFAULT NULL,
+                  ADD KEY idx_transport_booking_request (quote_request_id),
+                  ADD KEY idx_transport_booking_configuration (transport_configuration_id),
+                  ADD CONSTRAINT fk_transport_booking_request
+                    FOREIGN KEY (quote_request_id) REFERENCES transport_quote_request (id),
+                  ADD CONSTRAINT fk_transport_booking_configuration
+                    FOREIGN KEY (transport_configuration_id) REFERENCES transport_configuration (id);

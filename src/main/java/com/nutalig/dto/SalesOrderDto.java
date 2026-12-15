@@ -38,6 +38,7 @@ public class SalesOrderDto {
     private Boolean requestPo;
     private String paymentScheduleDate;
     private SystemConfigDto paymentTerm;
+    private SalesOrderPaymentPlanType paymentPlanType;
     private ProcurementStatus procurementStatus;
     private String shippingType;
     private BigDecimal vatRate;

@@ -23,6 +23,7 @@ public class BusinessConstant {
         public static final String BILLING_PREFIX = "NTL-BN";
         public static final String DELIVERY_NOTE_PREFIX = "NTL-DLV";
         public static final String DELIVERY_ORDER_PREFIX = "NTL-DLO";
+        public static final String QC_INSPECTION_PREFIX = "NTL-QCI";
 
     }
 

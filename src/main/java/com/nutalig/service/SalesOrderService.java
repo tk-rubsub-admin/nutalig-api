@@ -370,6 +370,12 @@ public class SalesOrderService {
     }
 
     @Transactional(rollbackFor = Exception.class)
+    public SalesOrderDto replacePaymentPlan(String salesOrderNo, ReplacePaymentPlanRequest request)
+            throws DataNotFoundException, InvalidRequestException {
+        return mapToDto(salesOrderPaymentScheduleService.replaceWithCustomPlan(salesOrderNo, request));
+    }
+
+    @Transactional(rollbackFor = Exception.class)
     public SalesOrderDto cancelSalesOrder(String salesOrderNo, CancelSalesOrderRequest request, String userId)
             throws DataNotFoundException, InvalidRequestException {
         if (request == null || StringUtils.isBlank(request.getReason())) {
@@ -1529,6 +1535,7 @@ public class SalesOrderService {
         dto.setRequestPo(Boolean.TRUE.equals(entity.getRequestPo()));
         dto.setPaymentScheduleDate(entity.getPaymentScheduleDate() == null ? null : entity.getPaymentScheduleDate().toString());
         dto.setPaymentTerm(systemConfigMapper.toDto(entity.getPaymentTerm()));
+        dto.setPaymentPlanType(entity.getPaymentPlanType());
         dto.setUrgentRequest(Boolean.TRUE.equals(entity.getUrgentRequest()));
         dto.setUrgentRequestReason(entity.getUrgentRequestReason());
         dto.setUrgentRequestStatus(entity.getUrgentRequestStatus());

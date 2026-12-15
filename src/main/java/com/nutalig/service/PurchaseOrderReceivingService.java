@@ -7,8 +7,10 @@ import com.nutalig.constant.ActivityActorType;
 import com.nutalig.constant.ActivityEntityType;
 import com.nutalig.constant.ActivitySource;
 import com.nutalig.controller.purchaseorder.request.CreateGoodReceiptRequest;
+import com.nutalig.controller.purchaseorder.request.ScheduleQcDateRequest;
 import com.nutalig.dto.GoodReceiptDetailDto;
 import com.nutalig.dto.GoodReceiptDto;
+import com.nutalig.dto.QcWaitingItemDto;
 import com.nutalig.entity.PurchaseOrderDeliveryDetailEntity;
 import com.nutalig.entity.PurchaseOrderDeliveryEntity;
 import com.nutalig.entity.PurchaseOrderEntity;
@@ -21,6 +23,7 @@ import com.nutalig.controller.response.Pageable;
 import com.nutalig.controller.response.Pagination;
 import com.nutalig.repository.PurchaseOrderDeliveryRepository;
 import com.nutalig.repository.GoodReceiptRepository;
+import com.nutalig.repository.QcInspectionRepository;
 import com.nutalig.repository.UserRepository;
 import com.nutalig.repository.PurchaseOrderRepository;
 import com.nutalig.mapper.UserMapper;
@@ -47,6 +50,7 @@ public class PurchaseOrderReceivingService {
     private final PurchaseOrderRepository purchaseOrderRepository;
     private final PurchaseOrderDeliveryRepository deliveryRepository;
     private final GoodReceiptRepository receiptRepository;
+    private final QcInspectionRepository qcInspectionRepository;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final GeneratedIdSequenceService generatedIdSequenceService;
@@ -113,6 +117,39 @@ public class PurchaseOrderReceivingService {
         return mapReceipt(receipt, receipt.getDelivery());
     }
 
+    @Transactional(readOnly = true)
+    public List<QcWaitingItemDto> listQcWaitingItems() {
+        List<QcWaitingItemDto> result = new ArrayList<>();
+        receiptRepository.findByScheduledQcDateIsNotNullAndStatusOrderByScheduledQcDateAscCreatedDateAsc(
+                        GoodReceiptStatus.CONFIRMED)
+                .forEach(receipt -> receipt.getDetails().forEach(detail -> {
+                    BigDecimal allocated = qcInspectionRepository.sumActiveInspectedQuantity(detail.getId(), null);
+                    BigDecimal received = detail.getReceivedQuantity() == null
+                            ? BigDecimal.ZERO : detail.getReceivedQuantity();
+                    BigDecimal activeAllocated = allocated == null ? BigDecimal.ZERO : allocated;
+                    BigDecimal available = received.subtract(activeAllocated).max(BigDecimal.ZERO);
+                    if (available.signum() <= 0) return;
+
+                    QcWaitingItemDto item = new QcWaitingItemDto();
+                    item.setScheduledQcDate(receipt.getScheduledQcDate());
+                    item.setReceiptNo(receipt.getReceiptNo());
+                    item.setPurchaseOrderNo(receipt.getPurchaseOrder().getPurchaseOrderNo());
+                    item.setDeliveryId(receipt.getDelivery().getId());
+                    item.setDeliveryNo(receipt.getDelivery().getDeliveryNo());
+                    item.setGoodReceiptDetailId(detail.getId());
+                    item.setDeliveryDetailId(detail.getDeliveryDetail().getId());
+                    item.setProductName(detail.getDeliveryDetail().getProductNameSnapshot());
+                    item.setComponentName(detail.getDeliveryDetail().getComponentNameSnapshot());
+                    item.setLotNo(detail.getLotNo());
+                    item.setReceivedQuantity(received);
+                    item.setAllocatedQuantity(activeAllocated);
+                    item.setAvailableQuantity(available);
+                    item.setQcStatus(activeAllocated.signum() == 0 ? "WAITING_QC" : "IN_PROGRESS");
+                    result.add(item);
+                }));
+        return result;
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public GoodReceiptDto createReceipt(
             String purchaseOrderNo, Long deliveryId, CreateGoodReceiptRequest request, String userId
@@ -153,6 +190,7 @@ public class PurchaseOrderReceivingService {
         receipt.setWarehouseId(request.getWarehouseId());
         receipt.setReceivedDate(Optional.ofNullable(request.getReceivedDate()).orElse(LocalDate.now(DateUtil.getTimeZone())));
         receipt.setScheduledDeliveryDate(scheduledDeliveryDate);
+        receipt.setScheduledQcDate(request.getScheduledQcDate());
         receipt.setReceivedBy(user);
         receipt.setStatus(GoodReceiptStatus.CONFIRMED);
         receipt.setRemark(StringUtils.trimToNull(request.getRemark()));
@@ -245,6 +283,19 @@ public class PurchaseOrderReceivingService {
                 buildAuditDetail(receipt, GoodReceiptStatus.CONFIRMED.name(), GoodReceiptStatus.CANCELLED.name(), receipt.getDelivery().getStatus().name())
         );
         return mapReceipt(receipt, receipt.getDelivery());
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public GoodReceiptDto scheduleQcDate(String receiptNo, ScheduleQcDateRequest request)
+            throws DataNotFoundException, InvalidRequestException {
+        GoodReceiptEntity receipt = receiptRepository.findById(receiptNo)
+                .orElseThrow(() -> new DataNotFoundException("Receipt " + receiptNo + " not found."));
+        if (receipt.getStatus() == GoodReceiptStatus.CANCELLED) {
+            throw new InvalidRequestException("Cancelled receipt cannot schedule QC.");
+        }
+        receipt.setScheduledQcDate(request == null ? null : request.getScheduledQcDate());
+        receipt.setUpdatedDate(ZonedDateTime.now(DateUtil.getTimeZone()));
+        return mapReceipt(receiptRepository.save(receipt), receipt.getDelivery());
     }
 
     private Map<String, Object> buildAuditDetail(GoodReceiptEntity receipt, String statusBefore,
@@ -374,6 +425,7 @@ public class PurchaseOrderReceivingService {
         dto.setReceiptNo(receipt.getReceiptNo());
         dto.setWarehouseId(receipt.getWarehouseId());
         dto.setReceivedDate(receipt.getReceivedDate());
+        dto.setScheduledQcDate(receipt.getScheduledQcDate());
         dto.setReceivedBy(receipt.getReceivedBy() == null ? null : userMapper.toDto(receipt.getReceivedBy()));
         dto.setStatus(receipt.getStatus());
         dto.setRemark(receipt.getRemark());

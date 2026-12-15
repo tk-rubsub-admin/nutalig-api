@@ -1037,6 +1037,12 @@ public class PurchaseOrderService {
                 .toList();
     }
 
+    @Transactional(readOnly = true)
+    public PurchaseOrderDeliveryDto getDelivery(String purchaseOrderNo, Long deliveryId)
+            throws DataNotFoundException, InvalidRequestException {
+        return PurchaseOrderDeliveryMapper.toDto(findDelivery(purchaseOrderNo, deliveryId), userRepository);
+    }
+
     @Transactional(rollbackFor = Exception.class)
     public List<PurchaseOrderDeliveryAttachmentDto> addDeliveryAttachment(
             String purchaseOrderNo,

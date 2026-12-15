@@ -143,6 +143,8 @@ public class TransportBookingService {
     private TransportQuoteDto toDto(TransportQuoteEntity entity) {
         TransportQuoteDto dto = new TransportQuoteDto();
         dto.setId(entity.getId());
+        dto.setQuoteRequestId(entity.getQuoteRequest() == null ? null : entity.getQuoteRequest().getId());
+        dto.setTransportConfigurationId(entity.getTransportConfiguration() == null ? null : entity.getTransportConfiguration().getId());
         dto.setDeliveryId(entity.getDelivery().getId());
         dto.setProvider(entity.getProvider());
         dto.setProviderQuoteId(entity.getProviderQuoteId());
@@ -162,6 +164,8 @@ public class TransportBookingService {
     private TransportBookingDto toDto(TransportBookingEntity entity) {
         TransportBookingDto dto = new TransportBookingDto();
         dto.setId(entity.getId());
+        dto.setQuoteRequestId(entity.getQuoteRequest() == null ? null : entity.getQuoteRequest().getId());
+        dto.setTransportConfigurationId(entity.getTransportConfiguration() == null ? null : entity.getTransportConfiguration().getId());
         dto.setDeliveryId(entity.getDelivery().getId());
         dto.setQuoteId(entity.getQuote() == null ? null : entity.getQuote().getId());
         dto.setProvider(entity.getProvider());

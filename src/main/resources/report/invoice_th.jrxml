@@ -350,15 +350,14 @@ INVOICE ]]></text>
 		<property name="com.jaspersoft.studio.unit.height" value="px"/>
 	</columnHeader>
 	<detail>
-		<band height="60" splitType="Stretch">
-			<element kind="frame" uuid="841a05f4-cc41-4700-aef8-db8b122e7797" x="0" y="0" width="555" height="60">
+		<band height="40" splitType="Stretch">
+			<element kind="frame" uuid="841a05f4-cc41-4700-aef8-db8b122e7797" x="0" y="0" width="555" height="40">
 				<property name="com.jaspersoft.studio.unit.width" value="px"/>
 				<property name="com.jaspersoft.studio.unit.height" value="px"/>
-				<element kind="textField" uuid="874fe312-b0c3-44b1-9ec2-a57404420695" stretchType="ContainerHeight" x="0" y="0" width="80" height="60" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
+				<element kind="textField" uuid="874fe312-b0c3-44b1-9ec2-a57404420695" stretchType="ContainerHeight" x="0" y="0" width="80" height="40" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
 					<expression><![CDATA[$F{sku}]]></expression>
 					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="492cd97e-40b7-4bed-9202-f7f8a1c728a7"/>
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<box>
 						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
@@ -366,40 +365,24 @@ INVOICE ]]></text>
 						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 					</box>
 				</element>
-				<element kind="textField" uuid="d5ad6dd5-933c-44aa-b92b-bfaa5f606aaa" stretchType="ContainerHeight" x="80" y="0" width="325" height="60" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Top">
-					<expression><![CDATA[(
-  ($F{name} != null && !$F{name}.trim().isEmpty()) 
-    ? $F{name} + "\n" 
-    : ""
-)
-+
-(
-  ($F{capacity} != null && !$F{capacity}.trim().isEmpty()) 
-    ? "ขนาดบรรจุ: " + $F{capacity} + "\n" 
-    : ""
-)
-+
-(
-  ($F{spec} != null && !$F{spec}.trim().isEmpty()) 
-    ? "สเปคงาน: " + $F{spec} 
-    : ""
-)]]></expression>
+				<element kind="textField" uuid="d5ad6dd5-933c-44aa-b92b-bfaa5f606aaa" stretchType="ContainerHeight" x="80" y="0" width="325" height="40" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true" hTextAlign="Left" vTextAlign="Middle">
+					<expression><![CDATA[$F{name} != null && !$F{name}.trim().isEmpty() ? $F{name} : ""]]></expression>
 					<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="492cd97e-40b7-4bed-9202-f7f8a1c728a7"/>
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
-					<property name="com.jaspersoft.studio.unit.height" value="px"/>
-					<box topPadding="5" leftPadding="5" bottomPadding="5">
+					<box topPadding="0" leftPadding="5" bottomPadding="0">
 						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 					</box>
 				</element>
-				<element kind="textField" uuid="bc99101f-6f81-4dce-8f69-96cf652b115a" stretchType="ContainerHeight" x="405" y="0" width="54" height="60" fontName="TH SarabunPSK" fontSize="12.0" pattern="#,##0.00;(#,##0.00)" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+				<element kind="textField" uuid="bc99101f-6f81-4dce-8f69-96cf652b115a" stretchType="ContainerHeight" x="405" y="0" width="54" height="40" fontName="TH SarabunPSK" fontSize="12.0" pattern="#,##0.00;(#,##0.00)" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
 					<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
 					<expression><![CDATA[$F{price}]]></expression>
 					<property name="com.jaspersoft.studio.unit.x" value="px"/>
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<box topPadding="0" leftPadding="0" rightPadding="5">
 						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
@@ -407,12 +390,13 @@ INVOICE ]]></text>
 						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 					</box>
 				</element>
-				<element kind="textField" uuid="a9b25051-1302-4bc6-8b4d-4e497c102271" stretchType="ContainerHeight" x="459" y="0" width="50" height="60" fontName="TH SarabunPSK" fontSize="12.0" pattern="#,##0.##;(#,##0.##)" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+				<element kind="textField" uuid="a9b25051-1302-4bc6-8b4d-4e497c102271" stretchType="ContainerHeight" x="459" y="0" width="50" height="40" fontName="TH SarabunPSK" fontSize="12.0" pattern="#,##0.##;(#,##0.##)" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
 					<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
 					<expression><![CDATA[$F{quantity}]]></expression>
 					<property name="com.jaspersoft.studio.unit.x" value="px"/>
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<box topPadding="0" leftPadding="0" rightPadding="5">
 						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
@@ -420,12 +404,13 @@ INVOICE ]]></text>
 						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 					</box>
 				</element>
-				<element kind="textField" uuid="564da3eb-7f5c-4c8b-9d8f-9a2d3064ae01" stretchType="ContainerHeight" x="509" y="0" width="46" height="60" fontName="TH SarabunPSK" fontSize="12.0" pattern="#,##0.##;(#,##0.##)" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+				<element kind="textField" uuid="564da3eb-7f5c-4c8b-9d8f-9a2d3064ae01" stretchType="ContainerHeight" x="509" y="0" width="46" height="40" fontName="TH SarabunPSK" fontSize="12.0" pattern="#,##0.##;(#,##0.##)" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
 					<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
 					<expression><![CDATA[$F{amount}]]></expression>
 					<property name="com.jaspersoft.studio.unit.x" value="px"/>
 					<property name="com.jaspersoft.studio.unit.width" value="px"/>
 					<property name="com.jaspersoft.studio.unit.y" value="px"/>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
 					<box topPadding="0" leftPadding="0" rightPadding="5">
 						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
 						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>

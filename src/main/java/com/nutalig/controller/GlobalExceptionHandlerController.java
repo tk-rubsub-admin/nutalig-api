@@ -35,6 +35,7 @@ public class GlobalExceptionHandlerController {
         log.warn("Exception code : {}, message : {}", e.getCode(), e.getMessage());
         final GeneralResponse generalResponse = GeneralResponse.builder()
                 .status(e.getCode())
+                .errorCode(e.getErrorCode())
                 .message(e.getMessage())
                 .build();
         return new ResponseEntity<>(generalResponse, e.getHttpStatus());
@@ -42,14 +43,9 @@ public class GlobalExceptionHandlerController {
 
     @ExceptionHandler({InvalidRequestException.class})
     public ResponseEntity<GeneralResponse<String>> handleInvalidRequestException(InvalidRequestException e) {
-        String code = ResponseStatus.FAILED;
-
-        if (e.getCode() != null) {
-            code = e.getCode();
-        }
-
         final GeneralResponse generalResponse = GeneralResponse.builder()
-                .status(code)
+                .status(e.getCode())
+                .errorCode(e.getErrorCode())
                 .message(e.getMessage())
                 .build();
         log.error(e.getMessage(), e);
@@ -58,14 +54,9 @@ public class GlobalExceptionHandlerController {
 
     @ExceptionHandler({TokenExpiredException.class})
     public ResponseEntity<GeneralResponse<String>> handleTokenExpiredException(TokenExpiredException e) {
-        String code = ResponseStatus.FAILED;
-
-        if (e.getCode() != null) {
-            code = e.getCode();
-        }
-
         final GeneralResponse generalResponse = GeneralResponse.builder()
-                .status(code)
+                .status(e.getCode())
+                .errorCode(e.getErrorCode())
                 .message(e.getMessage())
                 .build();
         log.error(e.getMessage(), e);
@@ -77,7 +68,11 @@ public class GlobalExceptionHandlerController {
         FieldError error = Optional.ofNullable(e.getFieldError()).orElseGet(() -> new FieldError(e.getObjectName(), "Unknown", "Invalid Request"));
         String errorMessage = String.format("[%s] parameter error. Description: [%s]", error.getField(), error.getDefaultMessage());
 
-        final GeneralResponse generalResponse = GeneralResponse.builder().status(ErrorCode.INVALID_REQUEST).message(errorMessage).build();
+        final GeneralResponse generalResponse = GeneralResponse.builder()
+                .status(ErrorCode.INVALID_REQUEST)
+                .errorCode(ErrorCode.INVALID_REQUEST)
+                .message(errorMessage)
+                .build();
 
         log.error("Method argument not valid exception: " + e.getMessage());
         return new ResponseEntity<>(generalResponse, HttpStatus.BAD_REQUEST);

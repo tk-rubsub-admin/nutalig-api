@@ -11,11 +11,19 @@ public class InvalidRequestException extends BaseCheckedException {
         this(ErrorCode.INVALID_REQUEST, message, HttpStatus.BAD_REQUEST);
     }
 
-    public InvalidRequestException(String code, String message) {
-        this(code, message, HttpStatus.BAD_REQUEST);
+    /**
+     * Creates a bad-request exception with the standard response status and a
+     * caller-specific error code.
+     */
+    public InvalidRequestException(String errorCode, String message) {
+        this(ErrorCode.INVALID_REQUEST, errorCode, message, HttpStatus.BAD_REQUEST);
     }
 
     public InvalidRequestException(String code, String message, HttpStatus httpStatus) {
         super(code, message, httpStatus);
+    }
+
+    public InvalidRequestException(String statusCode, String errorCode, String message, HttpStatus httpStatus) {
+        super(statusCode, errorCode, message, httpStatus);
     }
 }

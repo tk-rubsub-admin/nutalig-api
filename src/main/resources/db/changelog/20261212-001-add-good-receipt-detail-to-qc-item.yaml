@@ -1,0 +1,19 @@
+databaseChangeLog:
+  - changeSet:
+      id: 20261212-001-add-good-receipt-detail-to-qc-item
+      author: codex
+      changes:
+        - sql:
+            splitStatements: true
+            sql: |
+              ALTER TABLE qc_inspection_item ADD COLUMN good_receipt_detail_id BIGINT NULL AFTER inspection_id;
+              UPDATE qc_inspection_item item
+              INNER JOIN qc_inspection inspection ON inspection.id = item.inspection_id
+              INNER JOIN good_receipt_detail receipt_detail
+                ON receipt_detail.receipt_no = inspection.receipt_no
+               AND receipt_detail.delivery_detail_id = item.delivery_detail_id
+              SET item.good_receipt_detail_id = receipt_detail.id
+              WHERE item.good_receipt_detail_id IS NULL;
+              ALTER TABLE qc_inspection_item ADD KEY idx_qc_inspection_item_good_receipt_detail(good_receipt_detail_id);
+              ALTER TABLE qc_inspection_item ADD CONSTRAINT fk_qc_item_good_receipt_detail
+                FOREIGN KEY (good_receipt_detail_id) REFERENCES good_receipt_detail(id);

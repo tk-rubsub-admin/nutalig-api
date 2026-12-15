@@ -18,13 +18,21 @@ public class TransportQuoteEntity extends AuditDateEntity {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "delivery_id", nullable = false)
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "quote_request_id")
+    private TransportQuoteRequestEntity quoteRequest;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "delivery_id")
     private PurchaseOrderDeliveryEntity delivery;
 
     @Enumerated(EnumType.STRING)
     @Column(name = "provider", nullable = false, length = 30)
     private TransportProvider provider;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "transport_configuration_id")
+    private TransportConfigurationEntity transportConfiguration;
 
     @Column(name = "provider_quote_id", length = 100)
     private String providerQuoteId;
@@ -62,6 +70,18 @@ public class TransportQuoteEntity extends AuditDateEntity {
 
     @Column(name = "response_payload", columnDefinition = "LONGTEXT")
     private String responsePayload;
+
+    @Column(name = "error_code", length = 100)
+    private String lastErrorCode;
+
+    @Column(name = "error_message", length = 1000)
+    private String lastErrorMessage;
+
+    @Column(name = "requested_at")
+    private ZonedDateTime requestedAt;
+
+    @Column(name = "responded_at")
+    private ZonedDateTime respondedAt;
 
     @Column(name = "created_by", length = 100)
     private String createdBy;

@@ -10,10 +10,13 @@ import java.time.ZonedDateTime;
 @Data
 public class TransportQuoteDto {
     private Long id;
+    private Long quoteRequestId;
+    private Long transportConfigurationId;
     private Long deliveryId;
     private TransportProvider provider;
     private String providerQuoteId;
     private TransportDeliveryStatus status;
+    private String quoteStatus;
     private String vehicleType;
     private String pickupAddress;
     private String dropoffAddress;
@@ -23,4 +26,6 @@ public class TransportQuoteDto {
     private ZonedDateTime estimatedDeliveryAt;
     private ZonedDateTime expiresAt;
     private ZonedDateTime createdDate;
+    private String errorCode;
+    private String errorMessage;
 }

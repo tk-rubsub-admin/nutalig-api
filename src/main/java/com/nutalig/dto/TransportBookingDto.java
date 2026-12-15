@@ -10,6 +10,8 @@ import java.time.ZonedDateTime;
 @Data
 public class TransportBookingDto {
     private Long id;
+    private Long quoteRequestId;
+    private Long transportConfigurationId;
     private Long deliveryId;
     private Long quoteId;
     private TransportProvider provider;

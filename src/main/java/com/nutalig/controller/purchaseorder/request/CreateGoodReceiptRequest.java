@@ -10,6 +10,7 @@ import java.util.List;
 public class CreateGoodReceiptRequest {
     private Long warehouseId;
     private LocalDate receivedDate;
+    private LocalDate scheduledQcDate;
     private String remark;
     private List<Detail> details;
 

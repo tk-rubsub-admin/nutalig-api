@@ -1265,7 +1265,7 @@ public class InvoiceService {
         if (sales == null) {
             return null;
         }
-        return com.nutalig.utils.EmployeeDisplayNameUtil.format(sales);
+        return com.nutalig.utils.EmployeeDisplayNameUtil.formatFullname(sales);
     }
 
     private void appendSnapshot(StringBuilder builder, String value) {

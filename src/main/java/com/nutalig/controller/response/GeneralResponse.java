@@ -25,6 +25,10 @@ public class GeneralResponse<T> {
     @JsonProperty("message")
     private String message;
 
+    @JsonInclude(JsonInclude.Include.NON_NULL)
+    @JsonProperty("errorCode")
+    private String errorCode;
+
     public GeneralResponse(String status, T data) {
         this.status = status;
         this.data = data;

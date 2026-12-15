@@ -13,6 +13,7 @@ import com.nutalig.controller.salesorder.request.RejectUrgentSalesOrderRequest;
 import com.nutalig.controller.salesorder.request.RequestReadyPoApproveRequest;
 import com.nutalig.controller.salesorder.request.SearchSalesOrderRequest;
 import com.nutalig.controller.salesorder.request.UpdateSalesOrderRequest;
+import com.nutalig.controller.salesorder.request.ReplacePaymentPlanRequest;
 import com.nutalig.controller.salesorder.response.CreateSalesOrderResponse;
 import com.nutalig.dto.SalesOrderDto;
 import com.nutalig.dto.SalesOrderPaymentScheduleDto;
@@ -133,6 +134,14 @@ public class SalesOrderController {
     public GeneralResponse<java.util.List<SalesOrderPaymentScheduleDto>> getPaymentSchedules(
             @PathVariable(name = "id") String id) throws DataNotFoundException {
         return new GeneralResponse<>(SUCCESS, salesOrderPaymentScheduleService.getSchedules(id));
+    }
+
+    @PutMapping("/{id}/payment-schedule-plan")
+    public GeneralResponse<SalesOrderDto> replacePaymentPlan(
+            @PathVariable(name = "id") String id,
+            @Valid @RequestBody ReplacePaymentPlanRequest request)
+            throws DataNotFoundException, InvalidRequestException {
+        return new GeneralResponse<>(SUCCESS, salesOrderService.replacePaymentPlan(id, request));
     }
 
     @GetMapping("/{id}/production-timelines")

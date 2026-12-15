@@ -1,0 +1,491 @@
+<!-- Created with Jaspersoft Studio version 7.0.1.final using JasperReports Library version 7.0.1-573496633c2b4074e32f433154b543003f7d2498  -->
+<jasperReport name="quaotation" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="8cac0898-3832-4fc4-bbd4-71035cbfc057">
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="One Empty Record"/>
+	<dataset name="packingDataset" uuid="4d8759d1-7fc9-40f9-921f-dfe22ec4d246">
+		<query language="sql"><![CDATA[]]></query>
+		<field name="packingProduct" class="java.lang.String"/>
+		<field name="packingProductInbox" class="java.lang.String"/>
+		<field name="packingCartonCount" class="java.lang.String"/>
+		<field name="packingWeight" class="java.lang.String"/>
+		<field name="packingBoxSize" class="java.lang.String"/>
+		<field name="packingTotalQty" class="java.lang.String"/>
+	</dataset>
+	<parameter name="logo" class="java.io.InputStream"/>
+	<parameter name="receiveDate" class="java.lang.String"/>
+	<parameter name="trackingNo" class="java.lang.String"/>
+	<parameter name="poNo" class="java.lang.String"/>
+	<parameter name="goodReceiptNo" class="java.lang.String"/>
+	<parameter name="soNo" class="java.lang.String"/>
+	<parameter name="quotationNo" class="java.lang.String"/>
+	<parameter name="customerName" class="java.lang.String"/>
+	<parameter name="salesName" class="java.lang.String"/>
+	<parameter name="qcTeam" class="java.lang.String"/>
+	<parameter name="qcType" class="java.lang.String"/>
+	<parameter name="packingDataSource" class="net.sf.jasperreports.engine.JRDataSource"/>
+	<field name="qcProduct" class="java.lang.String"/>
+	<field name="qcTotalQty" class="java.lang.String"/>
+	<field name="qcDefectQty" class="java.lang.String"/>
+	<field name="qcDefectType" class="java.lang.String"/>
+	<field name="qcRemainingQty" class="java.lang.String"/>
+	<background splitType="Stretch"/>
+	<title height="90">
+		<element kind="frame" uuid="4edfd933-dd4a-4693-8074-f4ed474966ba" x="0" y="0" width="555" height="90" forecolor="#C0C0C0">
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<element kind="staticText" uuid="6826a290-87fb-42dc-a650-a01407baa85a" x="52" y="0" width="502" height="51" fontName="TH SarabunPSK" fontSize="16.0" hTextAlign="Left">
+				<text><![CDATA[บริษัท นูทาร์ลิค จำกัด เลขที่ 334 ถนนลาดพร้าว 101 แขวงคลองจั่น เขตบางกะปิ กรุงเทพ 10240 โทร. 02-187-0213]]></text>
+				<box topPadding="5" leftPadding="5">
+					<topPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.0" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="2dfa8a65-3dd4-4332-9e55-e08a63b932ac" mode="Opaque" x="0" y="50" width="555" height="20" backcolor="#C0C0C0" fontName="TH SarabunPSK" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[ใบตรวจสินค้า QC]]></text>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<box>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="05bc5ed8-f7a9-48cb-b127-edeeece4d8ed" x="370" y="70" width="185" height="20" fontName="TH SarabunPSK" fontSize="12.0">
+				<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
+				<expression><![CDATA["เลขที่ใบสั่งซื้อ : " + $P{poNo} ]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<box topPadding="3" leftPadding="5">
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="textField" uuid="33d51130-6210-4ce1-87d2-a1e0c15b744e" x="0" y="70" width="180" height="20" fontName="TH SarabunPSK" fontSize="12.0">
+				<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
+				<expression><![CDATA["วันที่รับเข้า : "+ $P{receiveDate}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<box topPadding="3" leftPadding="5">
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="image" uuid="fc9fd044-d70a-42cf-94b4-a2a0a37b3fdc" x="2" y="1" width="50" height="50">
+				<expression><![CDATA[$P{logo}]]></expression>
+			</element>
+			<element kind="textField" uuid="cb386607-1d0f-4018-add3-c1b7629d63d2" x="180" y="70" width="190" height="20" fontName="TH SarabunPSK" fontSize="12.0">
+				<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
+				<expression><![CDATA["เลขที่ขนส่ง/เลขตู้ : " + $P{trackingNo}]]></expression>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<box topPadding="3" leftPadding="5">
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<box>
+				<pen lineWidth="0.5" lineColor="#030303"/>
+				<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#030303"/>
+				<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#030303"/>
+				<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#030303"/>
+				<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#030303"/>
+			</box>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</title>
+	<columnHeader height="20">
+		<element kind="textField" uuid="0496cd20-1bb0-446d-aff6-ed0b0759b9c8" x="310" y="0" width="60" height="20" fontName="TH SarabunPSK" fontSize="12.0" hTextAlign="Center" vTextAlign="Middle">
+			<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
+			<expression><![CDATA["จำนวนทั้งหมด"]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<box topPadding="0" leftPadding="0">
+				<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="e978c551-9e94-4f3a-86e2-00df60290f86" x="0" y="0" width="310" height="20" fontName="TH SarabunPSK" fontSize="12.0" hTextAlign="Center" vTextAlign="Middle">
+			<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
+			<expression><![CDATA["รายละเอียดสินค้า"]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<box topPadding="0" leftPadding="0">
+				<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="4be9099e-7188-4259-a177-879874490cbb" x="370" y="0" width="60" height="20" fontName="TH SarabunPSK" fontSize="12.0" hTextAlign="Center" vTextAlign="Middle">
+			<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
+			<expression><![CDATA["เสีย"]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<box topPadding="0" leftPadding="0">
+				<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="446a3bd2-cc08-47f7-9904-7867f07c6a80" x="430" y="0" width="70" height="20" fontName="TH SarabunPSK" fontSize="12.0" hTextAlign="Center" vTextAlign="Middle">
+			<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
+			<expression><![CDATA["รายละเอียดของเสีย"]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<box topPadding="0" leftPadding="0">
+				<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="2eb5c2a6-cbac-4fc3-a697-f96bc974da43" x="500" y="0" width="55" height="20" fontName="TH SarabunPSK" fontSize="12.0" hTextAlign="Center" vTextAlign="Middle">
+			<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
+			<expression><![CDATA["คงเหลือ"]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<box topPadding="0" leftPadding="0">
+				<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			</box>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</columnHeader>
+	<detail>
+		<band height="40" splitType="Stretch">
+			<element kind="frame" uuid="2b4a24d6-75d9-4ba2-b427-8c3e0b3f2e01" x="0" y="0" width="555" height="20">
+				<element kind="textField" uuid="b0fa1b33-10b4-4b38-8834-b72a25193a31" x="0" y="0" width="310" height="20" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true" vTextAlign="Middle">
+					<expression><![CDATA[$F{qcProduct}]]></expression>
+					<box leftPadding="5">
+						<pen lineWidth="0.5" lineColor="#000000"/>
+					</box>
+				</element>
+				<element kind="textField" uuid="a0c14df3-2e0e-4cd0-b6c0-6b12e433d1e7" x="310" y="0" width="60" height="20" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+					<expression><![CDATA[$F{qcTotalQty}]]></expression>
+					<box rightPadding="5">
+						<pen lineWidth="0.5" lineColor="#000000"/>
+					</box>
+				</element>
+				<element kind="textField" uuid="7dbb4d03-dfb7-4f4d-aeeb-5bb5fc1ac9c6" x="370" y="0" width="60" height="20" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+					<expression><![CDATA[$F{qcDefectQty}]]></expression>
+					<box rightPadding="5">
+						<pen lineWidth="0.5" lineColor="#000000"/>
+					</box>
+				</element>
+				<element kind="textField" uuid="be75ce24-4e18-42d7-8d97-63b9d7e4d8e1" x="430" y="0" width="70" height="20" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true" vTextAlign="Middle">
+					<expression><![CDATA[$F{qcDefectType}]]></expression>
+					<box leftPadding="5" rightPadding="5">
+						<pen lineWidth="0.5" lineColor="#000000"/>
+					</box>
+				</element>
+				<element kind="textField" uuid="d4df3187-6d67-4d3a-a818-8fb650a2f76c" x="500" y="0" width="55" height="20" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
+					<expression><![CDATA[$F{qcRemainingQty}]]></expression>
+					<box rightPadding="5">
+						<pen lineWidth="0.5" lineColor="#000000"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="47a20bb8-a6ef-43cb-856a-1bc81e75559e" x="0" y="20" width="310" height="20">
+					<text><![CDATA[]]></text>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="9927684a-fdea-4117-8a33-1ce18b762808" x="310" y="20" width="60" height="20">
+					<text><![CDATA[]]></text>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+				</element>
+				<element kind="staticText" uuid="0f4b86d1-1dc9-4b1c-9431-085da89d8255" x="370" y="20" width="60" height="20">
+					<text><![CDATA[]]></text>
+					<property name="com.jaspersoft.studio.unit.height" value="px"/>
+					<box>
+						<pen lineWidth="0.5"/>
+						<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+						<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					</box>
+				</element>
+			</element>
+			<element kind="staticText" uuid="7e9dc75b-1a1d-4fb6-9ed6-5eed0603203b" x="500" y="20" width="55" height="20">
+				<text><![CDATA[]]></text>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<element kind="staticText" uuid="26ea5a73-94eb-4f1f-b60a-b5d250e84113" x="430" y="20" width="70" height="20">
+				<text><![CDATA[]]></text>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<box>
+					<pen lineWidth="0.5"/>
+					<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+					<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				</box>
+			</element>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+	</detail>
+	<summary height="201" splitType="Stretch">
+		<element kind="staticText" uuid="e8d1d9ea-6bf8-45cf-a5bf-04ea3bca8cf2" mode="Opaque" x="0" y="0" width="555" height="20" backcolor="#C0C0C0" fontName="TH SarabunPSK" fontSize="16.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[Packing List]]></text>
+			<box leftPadding="5">
+				<pen lineWidth="0.5" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="b21628bd-8526-4e6e-877a-3a1099c9200c" x="0" y="40" width="190" height="20" fontName="TH SarabunPSK" fontSize="12.0">
+			<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
+			<expression><![CDATA["เลขที่ใบยืนยันสั่งซื้อ : " + $P{soNo}]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<box topPadding="3" leftPadding="5">
+				<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="component" uuid="7cd2a16c-23b5-47b2-81c7-d7a49951b4b5" x="0" y="80" width="555" height="40">
+			<component kind="table">
+				<datasetRun uuid="3ed396d0-e484-4416-a499-7d8448381d18" subDataset="packingDataset">
+					<dataSourceExpression><![CDATA[$P{packingDataSource}]]></dataSourceExpression>
+				</datasetRun>
+				<column kind="single" uuid="1c15ad99-ca6c-4764-a182-81eb2d90d163" width="190">
+					<columnHeader height="20">
+						<element kind="staticText" uuid="59ced608-94b7-4641-aeee-496be1225330" x="0" y="0" width="190" height="20" fontName="TH SarabunPSK" fontSize="12.0" hTextAlign="Center">
+							<text><![CDATA[รายละเอียดสินค้า]]></text>
+							<box>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</element>
+					</columnHeader>
+					<detailCell height="20">
+						<element kind="textField" uuid="e31ac123-53c5-4104-85d6-844dcd5b269c" x="0" y="0" width="190" height="20" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true">
+							<expression><![CDATA[$F{packingProduct}]]></expression>
+							<box leftPadding="5">
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</element>
+					</detailCell>
+				</column>
+				<column kind="single" uuid="0bca3d1c-bc39-459a-ba27-7a6728128b5e" width="80">
+					<columnHeader height="20">
+						<element kind="staticText" uuid="87f98240-3b6a-4eb0-94d8-f4f0ee3e8b29" x="0" y="0" width="80" height="20" fontName="TH SarabunPSK" fontSize="12.0" hTextAlign="Center">
+							<text><![CDATA[สินค้าในกล่อง]]></text>
+							<box>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</element>
+					</columnHeader>
+					<detailCell height="20">
+						<element kind="textField" uuid="904ede69-26f1-4c08-b0f4-c52f8390021a" x="0" y="0" width="80" height="20" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true" hTextAlign="Right">
+							<expression><![CDATA[$F{packingProductInbox}]]></expression>
+							<box rightPadding="5">
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</element>
+					</detailCell>
+				</column>
+				<column kind="single" uuid="ddca2533-431c-4db6-b970-4fa4c32cf2e1" width="60">
+					<columnHeader height="20">
+						<element kind="staticText" uuid="634d472e-fad0-4ed6-8406-f21ce6e0a3fe" x="0" y="0" width="60" height="20" fontName="TH SarabunPSK" fontSize="12.0" hTextAlign="Center">
+							<text><![CDATA[จำนวนกล่อง]]></text>
+							<box>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</element>
+					</columnHeader>
+					<detailCell height="20">
+						<element kind="textField" uuid="1aa20fab-1daa-4b7c-af60-91210259a819" x="0" y="0" width="60" height="20" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true" hTextAlign="Right">
+							<expression><![CDATA[$F{packingCartonCount}]]></expression>
+							<box rightPadding="5">
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</element>
+					</detailCell>
+				</column>
+				<column kind="single" uuid="d812b70b-5adc-492d-9021-231c68d0d6d5" width="65">
+					<columnHeader height="20">
+						<element kind="staticText" uuid="82daca2a-1d88-458e-aa40-eabd99f7a880" x="0" y="0" width="65" height="20" fontName="TH SarabunPSK" fontSize="12.0" hTextAlign="Center">
+							<text><![CDATA[น้ำหนัก]]></text>
+							<box>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</element>
+					</columnHeader>
+					<detailCell height="20">
+						<element kind="textField" uuid="b89adef0-0474-40ff-bf8e-462375b214ea" x="0" y="0" width="65" height="20" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true" hTextAlign="Center">
+							<expression><![CDATA[$F{packingWeight}]]></expression>
+							<box>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</element>
+					</detailCell>
+				</column>
+				<column kind="single" uuid="f9f0cca0-9394-4307-9b26-1f70d0658525" width="100">
+					<columnHeader height="20">
+						<element kind="staticText" uuid="18e0832f-e85f-4e9c-b6ef-957a1f7665cd" x="0" y="0" width="100" height="20" fontName="TH SarabunPSK" fontSize="12.0" hTextAlign="Center">
+							<text><![CDATA[ขนาดกล่อง]]></text>
+							<box>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</element>
+					</columnHeader>
+					<detailCell height="20">
+						<element kind="textField" uuid="598f62c7-8ab6-4d48-b77d-d8d3eb066a03" x="0" y="0" width="100" height="20" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true">
+							<expression><![CDATA[$F{packingBoxSize}]]></expression>
+							<box leftPadding="5">
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</element>
+					</detailCell>
+				</column>
+				<column kind="single" uuid="23a2b2e2-205e-42a3-9e4a-2935879e3b6e" width="60">
+					<columnHeader height="20">
+						<element kind="staticText" uuid="399cd1a8-7a14-4968-9989-df421652379e" x="0" y="0" width="60" height="20" fontName="TH SarabunPSK" fontSize="12.0" hTextAlign="Center">
+							<text><![CDATA[รวมทั้งหมด]]></text>
+							<box>
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</element>
+					</columnHeader>
+					<detailCell height="20">
+						<element kind="textField" uuid="37d5b5f4-992f-4f64-b781-409e1f310e43" x="0" y="0" width="60" height="20" fontName="TH SarabunPSK" fontSize="12.0" blankWhenNull="true" hTextAlign="Right">
+							<expression><![CDATA[$F{packingTotalQty}]]></expression>
+							<box rightPadding="5">
+								<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+								<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+							</box>
+						</element>
+					</detailCell>
+				</column>
+			</component>
+		</element>
+		<element kind="textField" uuid="41138eda-dcdd-4dc4-9bd7-d51e6f4a633c" x="0" y="20" width="555" height="20" fontName="TH SarabunPSK" fontSize="12.0">
+			<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
+			<expression><![CDATA["ชื่อลูกค้า : " + $P{customerName}]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<box topPadding="3" leftPadding="5">
+				<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="dee326b6-ba9e-45ea-9b2a-15ef1b1d1d39" x="190" y="40" width="190" height="20" fontName="TH SarabunPSK" fontSize="12.0">
+			<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
+			<expression><![CDATA["เลขที่ใบเสนอราคา : " + $P{quotationNo}]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<box topPadding="3" leftPadding="5">
+				<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="969af096-5e30-439b-8e68-0b32a88b149e" x="380" y="40" width="175" height="20" fontName="TH SarabunPSK" fontSize="12.0">
+			<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
+			<expression><![CDATA["พนักงานขาย : " + $P{salesName}]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<box topPadding="3" leftPadding="5">
+				<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="0432f9cf-d4a7-4ef0-a2a1-524006250d94" x="0" y="60" width="270" height="20" fontName="TH SarabunPSK" fontSize="12.0">
+			<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
+			<expression><![CDATA["แบรนด์ : "]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<box topPadding="3" leftPadding="5">
+				<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			</box>
+		</element>
+		<element kind="textField" uuid="ad8b2541-d27f-45cc-9d9e-73ea3e57ea86" x="270" y="60" width="285" height="20" fontName="TH SarabunPSK" fontSize="12.0">
+			<paragraph lineSpacing="1_1_2" lineSpacingSize="2.0"/>
+			<expression><![CDATA["จำนวนยอดที่ได้ : "]]></expression>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<box topPadding="3" leftPadding="5">
+				<topPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<leftPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<bottomPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+				<rightPen lineWidth="0.5" lineStyle="Solid" lineColor="#000000"/>
+			</box>
+		</element>
+	</summary>
+</jasperReport>

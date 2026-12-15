@@ -70,6 +70,7 @@ public class ReportService {
     private static final String QUOTATION_TEMPLATE_EN_V2 = "report/quotation_en.jrxml";
     private static final String TERM_COND_TEMPLATE_TH_V2 = "report/v2/termAndCondition_th.jrxml";
     private static final String TERM_COND_TEMPLATE_EN_V2 = "report/v2/termAndCondition_en.jrxml";
+    private static final String QC_DOC_TEMPLATE = "report/qc_doc.jrxml";
 
     @Value("${app.report.version:1}")
     private int reportVersion;
@@ -234,6 +235,40 @@ public class ReportService {
                 TemplateLanguage.EN.equals(language) ? INVOICE_TEMPLATE_EN : INVOICE_TEMPLATE_TH,
                 parameters,
                 new JRBeanCollectionDataSource(dto.getItems())
+        );
+
+        if (format == ExportFileFormat.PDF) {
+            return JasperReportUtil.exportJasperToPdf(jasperPrint);
+        }
+
+        if (format == ExportFileFormat.JPG) {
+            return exportImages(jasperPrint);
+        }
+
+        return null;
+    }
+
+    public Object getQcDocument(QcDocumentDto dto, ExportFileFormat format, TemplateLanguage language) throws Exception {
+        Map<String, Object> parameters = new HashMap<>();
+
+        parameters.put("logo", dto.getLogo() != null ? dto.getLogo() : loadResource(NUTALIG_LOGO));
+        parameters.put("receiveDate", dto.getReceiveDate());
+        parameters.put("trackingNo", dto.getTrackingNo());
+        parameters.put("poNo", dto.getPoNo());
+        parameters.put("goodReceiptNo", dto.getGoodReceiptNo());
+        parameters.put("soNo", dto.getSoNo());
+        parameters.put("quotationNo", dto.getQuotationNo());
+        parameters.put("customerName", dto.getCustomerName());
+        parameters.put("salesName", dto.getSalesName());
+        parameters.put("qcTeam", dto.getQcTeam());
+        parameters.put("qcType", dto.getQcType());
+        parameters.put("packingDataSource", new JRBeanCollectionDataSource(
+                dto.getPackingItems() == null ? List.of() : dto.getPackingItems()));
+
+        JasperPrint jasperPrint = buildJasperPrint(
+                QC_DOC_TEMPLATE,
+                parameters,
+                new JRBeanCollectionDataSource(dto.getQcItems() == null ? List.of() : dto.getQcItems())
         );
 
         if (format == ExportFileFormat.PDF) {
