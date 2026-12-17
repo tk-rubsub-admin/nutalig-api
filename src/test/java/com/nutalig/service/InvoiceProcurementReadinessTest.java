@@ -145,6 +145,30 @@ class InvoiceProcurementReadinessTest {
     }
 
     @Test
+    void partialPaymentOver85PercentMakesTheOrderReady() throws Exception {
+        var invoice = invoice("INV-1", "DEP30_BBS", "6210.00");
+        invoice.setPaidTotal(new BigDecimal("5589.00"));
+        invoice.setOutstandingTotal(new BigDecimal("621.00"));
+        payment(invoice, 47L, "5589.00");
+        approve(invoice, 47L);
+        assertEquals(InvoiceStatus.PARTIALLY_PAID, invoice.getStatus());
+        assertEquals(ProcurementStatus.READY_FOR_PO, so.getProcurementStatus());
+        verify(salesOrderRepository).save(so);
+    }
+
+    @Test
+    void partialPaymentAt85PercentDoesNotMakeTheOrderReady() throws Exception {
+        var invoice = invoice("INV-1", "DEP30_BBS", "6210.00");
+        invoice.setPaidTotal(new BigDecimal("5278.50"));
+        invoice.setOutstandingTotal(new BigDecimal("931.50"));
+        payment(invoice, 47L, "5278.50");
+        approve(invoice, 47L);
+        assertEquals(InvoiceStatus.PARTIALLY_PAID, invoice.getStatus());
+        assertEquals(ProcurementStatus.NOT_READY, so.getProcurementStatus());
+        verify(salesOrderRepository, never()).save(any());
+    }
+
+    @Test
     void approvalOfTheSecond35PercentInvoiceDoesNotReplaceAnUnpaidFirstInstallment() throws Exception {
         var first = invoice("INV-1", "DEP35_35_30_BBS", "7245.00");
         first.setStatus(InvoiceStatus.ISSUED);

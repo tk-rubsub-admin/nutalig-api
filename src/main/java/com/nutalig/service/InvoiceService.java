@@ -81,6 +81,7 @@ public class InvoiceService {
     private static final long AWAITING_VALIDATION_TOKEN_EXPIRATION_SECONDS = 24 * 60 * 60;
     private static final String PUBLIC_TOKEN_ACTOR = "PUBLIC_TOKEN";
     private static final String ACCOUNTING_ADMIN_POSITION_CODE = "ACCOUNTING_ADMIN";
+    private static final BigDecimal PARTIAL_PAYMENT_PROCUREMENT_THRESHOLD = new BigDecimal("0.85");
 
     private final GeneratedIdSequenceService generatedIdSequenceService;
     private final ActivityHistoryService activityHistoryService;
@@ -1378,16 +1379,10 @@ public class InvoiceService {
         }
 
         return invoiceRepository.findBySalesOrderSalesOrderNoOrderByCreatedDateDesc(salesOrderNo).stream()
-                .filter(invoice -> invoice.getStatus() == InvoiceStatus.PAID)
+                .filter(invoice -> EnumSet.of(InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.PAID)
+                        .contains(invoice.getStatus()))
                 .filter(this::isFirstInstallmentInvoice)
-                .anyMatch(invoice -> {
-                    BigDecimal approvedPaid = invoice.getPayments().stream()
-                            .filter(payment -> payment.getStatus() == InvoicePaymentStatus.APPROVE)
-                            .map(payment -> defaultIfNull(payment.getAmount()))
-                            .reduce(BigDecimal.ZERO, BigDecimal::add);
-                    BigDecimal invoiceTotal = defaultIfNull(invoice.getGrandTotal());
-                    return invoiceTotal.signum() > 0 && approvedPaid.compareTo(invoiceTotal) >= 0;
-                });
+                .anyMatch(this::hasEnoughApprovedPaymentForProcurement);
     }
 
     @Transactional(rollbackFor = Exception.class)
@@ -1418,7 +1413,8 @@ public class InvoiceService {
     }
 
     private void markSalesOrderReadyForProcurementIfFirstInstallmentPaid(InvoiceEntity invoice, String userId) {
-        if (invoice == null || invoice.getStatus() != InvoiceStatus.PAID) {
+        if (invoice == null || !EnumSet.of(InvoiceStatus.PARTIALLY_PAID, InvoiceStatus.PAID)
+                .contains(invoice.getStatus())) {
             return;
         }
 
@@ -1429,12 +1425,7 @@ public class InvoiceService {
                 || !isFirstInstallmentInvoice(invoice)) {
             return;
         }
-        BigDecimal approvedPaid = invoice.getPayments().stream()
-                .filter(payment -> payment.getStatus() == InvoicePaymentStatus.APPROVE)
-                .map(payment -> defaultIfNull(payment.getAmount()))
-                .reduce(BigDecimal.ZERO, BigDecimal::add);
-        BigDecimal invoiceTotal = defaultIfNull(invoice.getGrandTotal());
-        if (invoiceTotal.signum() <= 0 || approvedPaid.compareTo(invoiceTotal) < 0) {
+        if (!hasEnoughApprovedPaymentForProcurement(invoice)) {
             return;
         }
 
@@ -1444,6 +1435,22 @@ public class InvoiceService {
         salesOrderRepository.save(salesOrder);
         recordReadyForProcurementActivity(salesOrder, beforeStatus, userId);
         procurementNotificationService.notifyReadyForPurchaseOrder(salesOrder, ProcurementStatus.READY_FOR_PO);
+    }
+
+    private boolean hasEnoughApprovedPaymentForProcurement(InvoiceEntity invoice) {
+        BigDecimal approvedPaid = invoice.getPayments().stream()
+                .filter(payment -> payment.getStatus() == InvoicePaymentStatus.APPROVE)
+                .map(payment -> defaultIfNull(payment.getAmount()))
+                .reduce(BigDecimal.ZERO, BigDecimal::add);
+        BigDecimal invoiceTotal = defaultIfNull(invoice.getGrandTotal());
+        if (invoiceTotal.signum() <= 0) {
+            return false;
+        }
+        if (invoice.getStatus() == InvoiceStatus.PAID) {
+            return approvedPaid.compareTo(invoiceTotal) >= 0;
+        }
+        return invoice.getStatus() == InvoiceStatus.PARTIALLY_PAID
+                && approvedPaid.compareTo(invoiceTotal.multiply(PARTIAL_PAYMENT_PROCUREMENT_THRESHOLD)) > 0;
     }
 
     private boolean isFirstInstallmentInvoice(InvoiceEntity invoice) {
